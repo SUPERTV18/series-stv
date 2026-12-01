@@ -1,5 +1,28 @@
 [
   {
+    "k": "movie-1796126503226",
+    "addedAt": "2026-12-01T12:01:43.226Z",
+    "img": "https://image.tmdb.org/t/p/w500/pvHgnEY5GUtLkgS2cmLPtFQPhoK.jpg",
+    "t": "Don't Breathe 2",
+    "y": 2021,
+    "g": "إثارة، رعب",
+    "r": "6.9",
+    "ac": "#7c5cff",
+    "s": 1,
+    "d": "منذ سنوات يختبئ رجل أعمى في كوخ معزول، وقد تبنى طفلة يتيمة نجت من حريق مدمر وربّاها. لكن حياتهما الهادئة تتحطم حين تختطفها عصابة من المجرمين، فيُجبر على مغادرة ملاذه لإنقاذها.",
+    "ss": [
+      [
+        {
+          "t": "Don't Breathe 2",
+          "u": "https://panther-zone-tunepk-844107.b-cdn.net/streamable_videos/2021/09/03/163064709057798/163064709057798-720p_0_2048.m3u8"
+        }
+      ]
+    ],
+    "dur": 98,
+    "co": "United States",
+    "bg": "https://image.tmdb.org/t/p/w1280/3ULzK4XTSC1wal11K7459fxnjjA.jpg"
+  },
+  {
     "k": "movie-1796126244628",
     "addedAt": "2026-12-01T11:57:24.628Z",
     "img": "https://image.tmdb.org/t/p/w500/gPkaPGNbjZCeRurSYGi0JD63DBa.jpg",
