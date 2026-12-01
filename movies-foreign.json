@@ -1,5 +1,29 @@
 [
   {
+    "k": "movie-1796154763572",
+    "addedAt": "2026-12-01T19:52:43.572Z",
+    "img": "https://image.tmdb.org/t/p/w500/aLBiGL6Nqx8nY27X61g6szKn19Y.jpg",
+    "t": "venom 2",
+    "y": 2021,
+    "g": "خيال علمي، حركة، مغامرة",
+    "r": "6.7",
+    "ac": "#7c5cff",
+    "s": 1,
+    "d": "في الوقت الذي يجتهد فيه \"إيدي بروك\" و\"فينوم\" لخوض غمار علاقتهما الشائكة، يظهر تهديد جديد من القاتل المتسلسل \"كليتوس كاسادي\" وكائن فضائي جديد مُعايش.",
+    "ss": [
+      [
+        {
+          "t": "venom 2",
+          "u": "https://vid8.2026-ss.xyz/Venom-Let-There-Be-Carnage/01.mp4",
+          "ref": "https://et.alooytv16.xyz/"
+        }
+      ]
+    ],
+    "dur": 97,
+    "co": "United States",
+    "bg": "https://image.tmdb.org/t/p/w1280/eENEf62tMXbhyVvdcXlnQz2wcuT.jpg"
+  },
+  {
     "k": "movie-1796126503226",
     "addedAt": "2026-12-01T12:01:43.226Z",
     "img": "https://image.tmdb.org/t/p/w500/pvHgnEY5GUtLkgS2cmLPtFQPhoK.jpg",
