@@ -1,5 +1,29 @@
 [
   {
+    "k": "movie-1796154874304",
+    "addedAt": "2026-12-01T19:54:34.304Z",
+    "img": "https://image.tmdb.org/t/p/w500/3EfE1jrO5Ww0ITP8uk3Rno64utS.jpg",
+    "t": "Venom",
+    "y": 2018,
+    "g": "خيال علمي، حركة",
+    "r": "6.8",
+    "ac": "#7c5cff",
+    "s": 1,
+    "d": "عندما يستحوذ إدي بروك على قوه خارقه من السمبيود، سيكون عليه أن يطلق سراح - فينوم -  من أجل إنقاذ حياته.",
+    "ss": [
+      [
+        {
+          "t": "Venom",
+          "u": "https://vid7.copy1.site/Venom/01.mp4",
+          "ref": "https://et.alooytv16.xyz/"
+        }
+      ]
+    ],
+    "dur": 112,
+    "co": "China",
+    "bg": "https://image.tmdb.org/t/p/w1280/VuukZLgaCrho2Ar8Scl9HtV3yD.jpg"
+  },
+  {
     "k": "movie-1796154763572",
     "addedAt": "2026-12-01T19:52:43.572Z",
     "img": "https://image.tmdb.org/t/p/w500/aLBiGL6Nqx8nY27X61g6szKn19Y.jpg",
