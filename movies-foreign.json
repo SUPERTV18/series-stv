@@ -1,5 +1,28 @@
 [
   {
+    "k": "movie-1796219517887",
+    "addedAt": "2026-12-02T13:51:57.887Z",
+    "img": "https://image.tmdb.org/t/p/w500/ocg5JfJP19fodcv5uQUApkmZMdI.jpg",
+    "t": "the beast",
+    "y": 2026,
+    "g": "حركة، إثارة",
+    "r": "5.4",
+    "ac": "#7c5cff",
+    "s": 1,
+    "d": "تدور أحداث الفيلم عندما تنسق ميليشيا من مسلحين مجهولي الهوية انقلابًا ضد الولايات المتحدة، يكتشف الرئيس القدرات الهجومية شديدة السرية التي تتمتع بها سيارته، في محاولة لإنقاذ حياته وإنقاذ أمريكا.",
+    "ss": [
+      [
+        {
+          "t": "the beast",
+          "u": "https://cima.aliyoussef7k.workers.dev/?action=stream&realid=230603"
+        }
+      ]
+    ],
+    "dur": 99,
+    "co": "United Kingdom",
+    "bg": "https://image.tmdb.org/t/p/w1280/r5RYEmZzm1Z6imS7XfiKPnMlyc7.jpg"
+  },
+  {
     "k": "movie-1796219434175",
     "addedAt": "2026-12-02T13:50:34.175Z",
     "img": "https://image.tmdb.org/t/p/w500/lQRKadGZSBUjkFfjF7kDV047MUN.jpg",
