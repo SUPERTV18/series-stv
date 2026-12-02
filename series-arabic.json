@@ -1,5 +1,40 @@
 [
   {
+    "k": "remote-1796222855673",
+    "addedAt": "2026-12-02T14:47:35.673Z",
+    "img": "https://image.tmdb.org/t/p/w500/vVBaOytNtuZHqzoOSxH2xorBEyN.jpg",
+    "t": "بيت بابا",
+    "y": 2026,
+    "g": "دراما، كوميديا",
+    "r": "5.0",
+    "ac": "#7c5cff",
+    "s": 1,
+    "d": "في إطار كوميدي، وبعد تقاعده من عمله كناظر لإحدى المدارس لسنوات طويلة، يتفرغ الناظر لرعاية عائلته، لكنه يكتشف الفوضى الكبيرة والخلل الذي أصبح من الصعب إصلاحه، ليكتشف أن إدارة شؤون الأسرة أصعب بكثير من إدارة مدرسة بأكملها.",
+    "ss": [
+      [
+        {
+          "t": "الحلقة 1",
+          "u": "https://vid9.ujeklsj.site/Bayt-Baba-2/01.mp4",
+          "ref": "https://et.alooytv16.xyz/",
+          "at": "2026-12-02T14:47:35.673Z"
+        },
+        {
+          "t": "الحلقة 2",
+          "u": "https://vid9.ujeklsj.site/Bayt-Baba-2/02.mp4",
+          "ref": "https://et.alooytv16.xyz/",
+          "at": "2026-12-02T14:47:35.673Z"
+        },
+        {
+          "t": "الحلقة 3",
+          "u": "https://vid9.ujeklsj.site/Bayt-Baba-2/03.mp4",
+          "ref": "https://et.alooytv16.xyz/",
+          "at": "2026-12-02T14:47:35.673Z"
+        }
+      ]
+    ],
+    "src": "TMDB"
+  },
+  {
     "k": "remote-1794441509049",
     "addedAt": "2026-11-11T23:58:29.049Z",
     "img": "https://image.tmdb.org/t/p/w500/79OOgV5bGKurWJIqzHphvYx5FEg.jpg",
