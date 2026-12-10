@@ -1,5 +1,38 @@
 [
   {
+    "k": "remote-1796905508159",
+    "addedAt": "2026-12-10T12:25:08.159Z",
+    "img": "https://image.tmdb.org/t/p/w500/6yBsCoRlnczcxm9E62x0I0mJ2h9.jpg",
+    "t": "عالم افتراضي",
+    "y": 2026,
+    "g": "دراما، عائلي، غموض",
+    "r": "5.8",
+    "ac": "#7c5cff",
+    "s": 1,
+    "d": "تتغير حياة حسن، وهو معلم تاريخ، تغيراً جذرياً بعد تعرض ابنه لحدث صادم؛ وهو تحول يضعه أمام واقع جديد، ويثير تساؤلات عديدة حول تأثير العالم الرقمي على حياة الأفراد والأسر.",
+    "ss": [
+      [
+        {
+          "t": "الحلقة 1",
+          "u": "https://cima.aliyoussef7k.workers.dev/?action=stream&realid=218640",
+          "at": "2026-12-10T12:25:08.159Z"
+        },
+        {
+          "t": "الحلقة 2",
+          "u": "https://cima.aliyoussef7k.workers.dev/?action=stream&realid=232655",
+          "at": "2026-12-10T12:25:08.159Z"
+        },
+        {
+          "t": "الحلقة 3",
+          "u": "https://cima.aliyoussef7k.workers.dev/?action=stream&realid=232642",
+          "at": "2026-12-10T12:25:08.159Z"
+        }
+      ]
+    ],
+    "src": "TMDB",
+    "st": "ongoing"
+  },
+  {
     "k": "remote-1796222931006",
     "addedAt": "2026-12-02T14:48:51.006Z",
     "img": "https://image.tmdb.org/t/p/w500/nEBozmg8wnhMuaXf2kBmeI48SXZ.jpg",
