@@ -1,5 +1,47 @@
 [
   {
+    "k": "remote-1796945790236",
+    "addedAt": "2026-12-10T23:36:30.236Z",
+    "img": "https://image.tmdb.org/t/p/w500/2rvloZvMNPQR7xEWCQWMRTuHsDB.jpg",
+    "t": "Awkwafina: The Unlikely Cook",
+    "y": 2026,
+    "g": "وثائقي",
+    "r": "4.8",
+    "ac": "#7c5cff",
+    "s": 1,
+    "d": "نجمة \"هوليوود\" والممثلة الكوميدية \"نورا لوم\"، المعروفة بـ\"أوكوافينا\" تنحدر من عائلة عريقة في المطاعم، لكنها لا تجيد الطهي. انضموا إليها في رحلة طهي ملهمة بينما تتعلم الحرفة وتحاول إحياء مطعم عائلتها الصيني الحبيب.",
+    "ss": [
+      [
+        {
+          "t": "الحلقة 1",
+          "u": "https://cima.aliyoussef7k.workers.dev/?action=stream&realid=229097",
+          "at": "2026-12-10T23:36:30.236Z"
+        },
+        {
+          "t": "الحلقة 2",
+          "u": "https://cima.aliyoussef7k.workers.dev/?action=stream&realid=229098",
+          "at": "2026-12-10T23:36:30.236Z"
+        },
+        {
+          "t": "الحلقة 3",
+          "u": "https://cima.aliyoussef7k.workers.dev/?action=stream&realid=233017",
+          "at": "2026-12-10T23:36:30.236Z"
+        },
+        {
+          "t": "الحلقة 4",
+          "u": "https://cima.aliyoussef7k.workers.dev/?action=stream&realid=233018",
+          "at": "2026-12-10T23:36:30.236Z"
+        },
+        {
+          "t": "الحلقة 5",
+          "u": "https://cima.aliyoussef7k.workers.dev/?action=stream&realid=233019",
+          "at": "2026-12-10T23:36:30.236Z"
+        }
+      ]
+    ],
+    "src": "TMDB"
+  },
+  {
     "k": "remote-1796944288955",
     "addedAt": "2026-12-10T23:11:28.955Z",
     "img": "https://shahid.mbc.net/mediaObject/b8d769cf-0c73-4137-a0f8-7c39764d43a1",
