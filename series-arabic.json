@@ -25,7 +25,8 @@
         {
           "t": "الحلقة 3",
           "u": "https://cima.aliyoussef7k.workers.dev/?action=stream&realid=232656",
-          "at": "2026-12-10T12:25:08.159Z"
+          "at": "2026-12-10T12:25:08.159Z",
+          "rp": 1
         },
         {
           "t": "الحلقة 4",
@@ -42,7 +43,8 @@
       ]
     ],
     "src": "TMDB",
-    "st": "ongoing"
+    "st": "ongoing",
+    "rpS": 1
   },
   {
     "k": "remote-1796222931006",
