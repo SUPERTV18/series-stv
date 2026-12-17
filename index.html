@@ -214,20 +214,24 @@ function show(i){
   var box=document.getElementById('eps'),E=[],TB=det.querySelectorAll('.sbtn');
   function upd(){var n=SS[cs].length,c=cnt(i,cs);document.getElementById('pn').textContent='الموسم '+(cs+1);document.getElementById('pg').textContent='شاهدت '+c+' من '+n;document.getElementById('bf').style.width=(c/n*100)+'%'}
   async function go(k){
-    var ep=SS[cs][k],u=(ep.u||'').trim(),ua=(ep.ua||UA||'').trim(),rf=(ep.ref||REF||'').trim();
+    var ep=SS[cs][k],u=(ep.u||'').trim(),ua=(ep.ua||UA||'').trim(),rf=(ep.ref||REF||'').trim(),og=(ep.origin||'').trim(),ck=(ep.cookie||'').trim();
     if(!u){toast('لسه مفيش رابط للحلقة '+(k+1));return}
     var fin=u,viaResolver=false;
+    function headerParams(){
+      return (ua?'&ua='+encodeURIComponent(ua):'')+
+        (rf?'&ref='+encodeURIComponent(rf):'')+
+        (og?'&origin='+encodeURIComponent(og):'')+
+        (ck?'&cookie='+encodeURIComponent(ck):'');
+    }
     if(/[?&]action=stream(?:&|$)/i.test(u)||/[?&]realid=/i.test(u)){
       if(!PROXY){toast('رابط البث يحتاج إعداد Worker');return}
-      // أرسل رابط JSON للـ Worker، ودع الـ Worker يستخرج رابط M3U8.
-      // اجعل مسار الطلب ينتهي بـ m3u8 كي يتعرف عليه مشغل الفيديو داخل التطبيق.
-      fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'');
+      fin=PROXY.replace(/\\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+headerParams();
       viaResolver=true;
     }
     done[i][cs][k]=true;E[k].classList.add('done');upd();
-    if(PROXY&&(ua||rf)&&!viaResolver){
-      var path=/\.m3u8(?:$|\?)/i.test(fin)?'proxy.m3u8':(/\.mp4(?:$|\?)/i.test(fin)?'proxy.mp4':'proxy');
-      fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(fin)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'');
+    if(PROXY&&(ua||rf||og||ck)&&!viaResolver){
+      var path=/\\.m3u8(?:$|\\?)/i.test(fin)?'proxy.m3u8':(/\\.mp4(?:$|\\?)/i.test(fin)?'proxy.mp4':'proxy');
+      fin=PROXY.replace(/\\/?$/,'/')+path+'?url='+encodeURIComponent(fin)+headerParams();
     }
     window.location.href=fin;
   }
