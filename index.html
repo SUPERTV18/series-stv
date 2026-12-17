@@ -225,13 +225,13 @@ function show(i){
     }
     if(/[?&]action=stream(?:&|$)/i.test(u)||/[?&]realid=/i.test(u)){
       if(!PROXY){toast('رابط البث يحتاج إعداد Worker');return}
-      fin=PROXY.replace(/\\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+headerParams();
+      fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+headerParams();
       viaResolver=true;
     }
     done[i][cs][k]=true;E[k].classList.add('done');upd();
     if(PROXY&&(ua||rf||og||ck)&&!viaResolver){
-      var path=/\\.m3u8(?:$|\\?)/i.test(fin)?'proxy.m3u8':(/\\.mp4(?:$|\\?)/i.test(fin)?'proxy.mp4':'proxy');
-      fin=PROXY.replace(/\\/?$/,'/')+path+'?url='+encodeURIComponent(fin)+headerParams();
+      var path=/\.m3u8(?:$|\?)/i.test(fin)?'proxy.m3u8':(/\.mp4(?:$|\?)/i.test(fin)?'proxy.mp4':'proxy');
+      fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(fin)+headerParams();
     }
     window.location.href=fin;
   }
