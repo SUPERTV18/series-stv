@@ -634,7 +634,7 @@ function show(i){trackAdNavigation();
   var box=document.getElementById('eps'),E=[],TB=det.querySelectorAll('.sbtn');
   function upd(){var n=SS[cs].filter(function(e){return !epLocked(e)}).length,c=cnt(i,cs);document.getElementById('pn').textContent='الموسم '+(cs+1);document.getElementById('pg').textContent=n?('شاهدت '+c+' من '+n):'قريبًا';document.getElementById('bf').style.width=(n?c/n*100:0)+'%';refreshBtns()}
   function playEpisodeNow(k){
-    var ep=SS[cs][k],u=(ep.u||'').trim(),ua=(ep.ua||UA||'').trim(),rf=(ep.ref||REF||'').trim();
+    var ep=SS[cs][k],u=(ep.u||'').trim(),ua=(ep.ua||UA||'').trim(),rf=(ep.ref||REF||'').trim(),og=(ep.origin||'').trim(),ck=(ep.cookie||'').trim();
     if(!u){toast('لسه مفيش رابط للحلقة '+(k+1));return}
     done[i][cs][k]=true;
     persistEpisode(i,cs,k);
@@ -643,13 +643,17 @@ function show(i){trackAdNavigation();
     E[k].classList.add('done');
     upd();
     var fin=u;
+    var auth=(ua?'&ua='+encodeURIComponent(ua):'')+
+      (rf?'&ref='+encodeURIComponent(rf):'')+
+      (og?'&origin='+encodeURIComponent(og):'')+
+      (ck?'&cookie='+encodeURIComponent(ck):'');
     var isStreamResolver=/[?&]action=stream(?:&|$)/i.test(u)||/[?&]realid=/i.test(u);
     if(PROXY&&isStreamResolver){
-      // أرسل رابط بيانات الحلقة إلى الـ Worker؛ هو يستخرج رابط البث من JSON.
-      fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'');
-    }else if(PROXY&&(ua||rf)){
+      // أرسل بيانات الحلقة كاملة إلى الـ Worker؛ هو يستخرج رابط البث من JSON.
+      fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+auth;
+    }else if(PROXY&&(ua||rf||og||ck)){
       var path=/\.m3u8(?:$|\?)/i.test(u)?'proxy.m3u8':(/\.mp4(?:$|\?)/i.test(u)?'proxy.mp4':'proxy');
-      fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'');
+      fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(u)+auth;
     }
     
 
@@ -662,7 +666,9 @@ if (PROXY && kk) {
     '&key=' + encodeURIComponent(kk) +
     '&lic=own' +
     (ua ? '&ua=' + encodeURIComponent(ua) : '') +
-    (rf ? '&ref=' + encodeURIComponent(rf) : '');
+    (rf ? '&ref=' + encodeURIComponent(rf) : '') +
+    (og ? '&origin=' + encodeURIComponent(og) : '') +
+    (ck ? '&cookie=' + encodeURIComponent(ck) : '');
 }
 
 // إرسال الرابط إلى مشغل AppCreator24
