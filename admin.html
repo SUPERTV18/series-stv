@@ -662,13 +662,14 @@ $('apiImportFetch').onclick=async function(){
 };
 $('apiImportApply').onclick=function(){
   if(!pendingApiImport||!pendingApiImport.episodes.length)return;
-  var imp=pendingApiImport,name=String(imp.title||$('title').value||'').trim(),norm=apiNormName(name);
+  var imp=pendingApiImport,name=String($('title').value||imp.title||'').trim(),norm=apiNormName(name);
   if(!name){$('apiImportInfo').textContent='اكتب اسم المسلسل أولًا حتى لا تُضاف الحلقات إلى مسلسل آخر.';$('title').focus();return}
   var idx=-1;
   if(norm)idx=series.findIndex(function(x){var xn=apiNormName(x.t);return xn&& (xn===norm||(Math.min(xn.length,norm.length)>=5&&(xn.indexOf(norm)>-1||norm.indexOf(xn)>-1)))});
   var currentName=apiNormName($('title').value);
-  var draftSeasons=currentName&&currentName===norm?getSeasonsFromEditor():null;
-  var hasDraft=draftSeasons&&draftSeasons.some(function(season){return season.some(function(ep){return !!ep.u})});
+  var hasCurrentEpisodes=Array.prototype.some.call($('seasonsEditor').querySelectorAll('.episode-box'),function(box){return !!(box._fields&&box._fields.u&&box._fields.u.value.trim())});
+  var draftSeasons=currentName&&currentName===norm&&hasCurrentEpisodes?getSeasonsFromEditor():null;
+  var hasDraft=!!draftSeasons;
   var isSameEditing=currentName&&currentName===norm&&((editingIndex>=0&&series[editingIndex]&&apiNormName(series[editingIndex].t)===currentName)||(editingIndex<0&&hasDraft));
   var seasons;
   if(isSameEditing){
