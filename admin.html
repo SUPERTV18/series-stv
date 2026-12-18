@@ -593,7 +593,17 @@ $('token').addEventListener('change',function(){token=$('token').value.trim();sa
 /* ===== استيراد مواسم الحلقات من API خارجي ===== */
 var pendingApiImport=null;
 function apiNormName(v){return String(v||'').toLowerCase().replace(/[أإآٱ]/g,'ا').replace(/[ًٌٍَُِّْـ]/g,'').replace(/مسلسل/g,'').replace(/[^\u0600-\u06FFa-z0-9]/g,'')}
-function apiEpisodeNumber(ep){var n=ep&&ep.meta&&ep.meta.number;if(n!==undefined&&n!==null&&String(n).trim()!==''){var z=parseInt(n,10);if(isFinite(z))return z}var m=String(ep&&ep.title||'').match(/الحلقة\s*(\d+)/);return m?parseInt(m[1],10):0}
+function apiDigits(v){return String(v==null?'':v).replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))}).replace(/[۰-۹]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))})}
+function apiEpisodeNumber(ep){
+  var n=ep&&ep.meta&&ep.meta.number;
+  if((n===undefined||n===null||String(n).trim()==='')&&ep)n=ep.number;
+  if(n!==undefined&&n!==null&&String(n).trim()!==''){var z=parseInt(apiDigits(n),10);if(isFinite(z)&&z>0)return z}
+  var raw=apiDigits(ep&&ep.title||'');
+  var m=raw.match(/(?:الحلقة|حلقة|episode|ep)\s*[-#:]?\s*(\d+)/i)||raw.match(/(?:^|\D)(\d{1,4})(?:\D|$)/);
+  return m?parseInt(m[1],10):0;
+}
+function apiStoredEpisodeNumber(ep){var n=parseInt(ep&&ep.apiNumber,10);if(isFinite(n)&&n>0)return n;return apiEpisodeNumber({title:ep&&ep.t})}
+function apiSortEpisodes(list){return list.sort(function(a,b){var an=apiStoredEpisodeNumber(a),bn=apiStoredEpisodeNumber(b);if(an&&bn)return an-bn;if(an)return -1;if(bn)return 1;return String(a.t||'').localeCompare(String(b.t||''),'ar')})}
 function apiUnwrapPosts(j){
   if(Array.isArray(j))return j;
   var candidates=[j&&j.posts,j&&j.data,j&&j.results,j&&j.items,j&&j.episodes,j&&j.data&&j.data.posts,j&&j.data&&j.data.results,j&&j.response&&j.response.posts];
@@ -605,20 +615,21 @@ function apiStreamUrl(base,realid){
   u.searchParams.set('action','stream');u.searchParams.set('realid',String(realid));
   return u.toString();
 }
-function apiMapEpisodes(posts,base){
+function apiMapEpisodes(posts,base,seasonSlug){
   var seen={},out=[];
   posts.forEach(function(p){
     var id=p&&(p.realid||p.id);if(id===undefined||id===null||String(id).trim()==='')return;
     var key=String(id);if(seen[key])return;seen[key]=1;
-    var num=apiEpisodeNumber(p);
-    var raw=String(p.title||'').trim();
+    var num=apiEpisodeNumber(p),raw=String(p.title||'').trim();
     var label=raw.match(/الحلقة\s*(.+)$/);
     var title=label?'الحلقة '+label[1].trim():(num?'الحلقة '+num:raw);
-    if(!title)title='الحلقة '+(num||out.length+1);
-    out.push({t:title,u:apiStreamUrl(base,key),realid:key,apiNumber:num||out.length+1});
+    if(!title)title='الحلقة';
+    var ep={t:title,u:apiStreamUrl(base,key),realid:key};
+    if(num)ep.apiNumber=num;
+    if(seasonSlug)ep.apiSeasonSlug=seasonSlug;
+    out.push(ep);
   });
-  out.sort(function(a,b){return (a.apiNumber||999999)-(b.apiNumber||999999)});
-  return out;
+  return apiSortEpisodes(out);
 }
 $('apiImportFetch').onclick=async function(){
   var input=$('apiImportUrl').value.trim(),info=$('apiImportInfo'),preview=$('apiImportPreview'),apply=$('apiImportApply');
@@ -633,7 +644,7 @@ $('apiImportFetch').onclick=async function(){
     if(!posts.length)throw new Error('لم أجد قائمة حلقات في الاستجابة. يجب أن تحتوي على posts أو data أو results.');
     var parsedUrl=new URL(input),slug=parsedUrl.searchParams.get('season_slug');
     if(slug){var filtered=posts.filter(function(p){return !p.season_slug||p.season_slug===slug});if(filtered.length)posts=filtered}
-    var episodes=apiMapEpisodes(posts,input);
+    var episodes=apiMapEpisodes(posts,input,slug);
     if(!episodes.length)throw new Error('لم يتم العثور على realid صالح للحلقات.');
     var first=posts[0]||{},seriesName=(first.series_info&&first.series_info.name)||first.serienameslug||first.series_slug||'';
     seriesName=String(seriesName).replace(/^مسلسل\s*/,'').trim();
@@ -651,26 +662,20 @@ $('apiImportFetch').onclick=async function(){
 };
 $('apiImportApply').onclick=function(){
   if(!pendingApiImport||!pendingApiImport.episodes.length)return;
-  var imp=pendingApiImport,name=imp.title||'أحلى نصيب',norm=apiNormName(name);
-  var idx=series.findIndex(function(x){return apiNormName(x.t)===norm||apiNormName(x.t).indexOf(norm)>-1||norm.indexOf(apiNormName(x.t))>-1});
+  var imp=pendingApiImport,name=String(imp.title||$('title').value||'').trim(),norm=apiNormName(name);
+  if(!name){$('apiImportInfo').textContent='اكتب اسم المسلسل أولًا حتى لا تُضاف الحلقات إلى مسلسل آخر.';$('title').focus();return}
+  var idx=-1;
+  if(norm)idx=series.findIndex(function(x){var xn=apiNormName(x.t);return xn&& (xn===norm||(Math.min(xn.length,norm.length)>=5&&(xn.indexOf(norm)>-1||norm.indexOf(xn)>-1)))});
+  var currentName=apiNormName($('title').value);
+  var isSameEditing=editingIndex>=0&&series[editingIndex]&&apiNormName(series[editingIndex].t)===currentName&&currentName===norm;
   var seasons;
-  if(idx>=0){
+  if(isSameEditing){
+    seasons=getSeasonsFromEditor();
+  }else if(idx>=0){
     editSeries(idx);
-    var existing=series[idx],oldSeasons=JSON.parse(JSON.stringify(existing.ss||[]));
-    if(oldSeasons.length===1){
-      var old=oldSeasons[0],byNum={};
-      old.forEach(function(ep){var n=ep.apiNumber||((String(ep.t||'').match(/(\d+)/)||[])[1]);if(n)byNum[parseInt(n,10)]=ep});
-      var used={};
-      var merged=imp.episodes.map(function(ep){var prior=byNum[ep.apiNumber];if(prior){used[ep.apiNumber]=1;var next={t:ep.t,u:ep.u,realid:ep.realid,apiNumber:ep.apiNumber};if(prior.at)next.at=prior.at;if(prior.rp)next.rp=prior.rp;return next}return ep});
-      old.forEach(function(ep){var n=ep.apiNumber||((String(ep.t||'').match(/(\d+)/)||[])[1]);n=parseInt(n,10);if(n&&!used[n]&&!imp.episodes.some(function(ne){return ne.apiNumber===n}))merged.push(ep)});
-      merged.sort(function(a,b){return (a.apiNumber||parseInt((String(a.t||'').match(/(\d+)/)||[])[1],10)||999999)-(b.apiNumber||parseInt((String(b.t||'').match(/(\d+)/)||[])[1],10)||999999)});
-      seasons=[merged];
-    }else{
-      seasons=oldSeasons.concat([imp.episodes]);
-    }
-    $('title').value=existing.t||name;
+    seasons=getSeasonsFromEditor();
   }else{
-    resetForm();seasons=[imp.episodes];
+    resetForm();seasons=[];
     $('title').value=name;
     $('year').value=imp.year;
     $('genre').value=imp.genre||'مسلسل';
@@ -678,9 +683,45 @@ $('apiImportApply').onclick=function(){
     if(imp.image)$('image').value=imp.image;
     $('rating').value='0.0';$('color').value='#7c5cff';
   }
+  var targetSeason=-1;
+  if(imp.seasonSlug){
+    for(var si=0;si<seasons.length;si++){
+      if(seasons[si].some(function(ep){return ep.apiSeasonSlug===imp.seasonSlug})){targetSeason=si;break}
+    }
+    if(targetSeason<0&&seasons.length===1&&!seasons[0].some(function(ep){return ep.apiSeasonSlug&&ep.apiSeasonSlug!==imp.seasonSlug}))targetSeason=0;
+  }else if(seasons.length===1){targetSeason=0}
+  if(targetSeason<0){targetSeason=seasons.length;seasons.push([])}
+  var old=seasons[targetSeason]||[],byId={},byNum={},merged=[],used={};
+  old.forEach(function(ep){
+    if(ep.realid)byId[String(ep.realid)]=ep;
+    var n=apiStoredEpisodeNumber(ep);if(n&&!byNum[n])byNum[n]=ep;
+  });
+  imp.episodes.forEach(function(ep){
+    var prior=(ep.realid&&byId[String(ep.realid)])||(apiStoredEpisodeNumber(ep)&&byNum[apiStoredEpisodeNumber(ep)]);
+    var next=Object.assign({},prior||{},ep);
+    if(prior){
+      if(prior.at)next.at=prior.at;
+      if(prior.rp)next.rp=prior.rp;
+      if(prior.ua&&!next.ua)next.ua=prior.ua;
+      if(prior.ref&&!next.ref)next.ref=prior.ref;
+      if(prior.origin&&!next.origin)next.origin=prior.origin;
+      if(prior.cookie&&!next.cookie)next.cookie=prior.cookie;
+      used[prior.realid?'id:'+prior.realid:'num:'+apiStoredEpisodeNumber(prior)]=1;
+    }
+    merged.push(next);
+  });
+  old.forEach(function(ep){
+    var idKey=ep.realid?'id:'+ep.realid:'';
+    var n=apiStoredEpisodeNumber(ep),numKey=n?'num:'+n:'';
+    if((idKey&&used[idKey])||(numKey&&used[numKey]))return;
+    if(ep.realid&&imp.episodes.some(function(ne){return String(ne.realid)===String(ep.realid)}))return;
+    if(n&&imp.episodes.some(function(ne){return apiStoredEpisodeNumber(ne)===n}))return;
+    merged.push(ep);
+  });
+  seasons[targetSeason]=apiSortEpisodes(merged);
   renderSeasonEditor(seasons);
   pendingApiImport=null;$('apiImportApply').hidden=true;
-  $('apiImportInfo').textContent='تم تجهيز '+imp.episodes.length+' حلقة في النموذج. اضغط «حفظ المسلسل على GitHub» لحفظ التحديث.';
+  $('apiImportInfo').textContent='تم دمج '+imp.episodes.length+' حلقة من الصفحة الحالية مع الحلقات السابقة دون حذفها. إجمالي الموسم الآن: '+seasons[targetSeason].length+' حلقة. اضغط «حفظ المسلسل على GitHub» لحفظ التحديث.';
   $('apiImportPreview').hidden=true;
   $('saveSeries').scrollIntoView({behavior:'smooth',block:'center'});
 };
