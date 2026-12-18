@@ -130,7 +130,17 @@ body{background:radial-gradient(ellipse at 82% -10%,#302610 0,transparent 34%),r
 <label class="field full">الوصف<textarea id="description" style="min-height:75px" placeholder="نبذة قصيرة عن المسلسل"></textarea></label>
 <label class="field">حالة الظهور<select id="vis"><option value="show">ظاهر</option><option value="hide">مخفي</option><option value="sched">مجدول بتاريخ</option></select></label>
 <label class="field" id="showAtWrap" style="display:none">تاريخ ووقت الظهور<input id="showAt" type="datetime-local"></label>
-<div class="field full"><span>الحلقات والمواسم *</span><p class="hint">أضف كل حلقة في حقول مستقلة، واستخدم زر «إضافة موسم» للموسم التالي. رابط الفيديو مطلوب؛ وحقول User-Agent وReferer وCookie اختيارية.</p><div id="seasonsEditor"></div><div class="actions"><button class="btn secondary" id="addSeason" type="button">＋ إضافة موسم</button></div></div>
+<div class="field full"><span>الحلقات والمواسم *</span><p class="hint">أضف كل حلقة في حقول مستقلة، واستخدم زر «إضافة موسم» للموسم التالي. رابط الفيديو مطلوب؛ وحقول User-Agent وReferer وCookie اختيارية.</p><section class="season-box" id="apiImportBox" style="margin:12px 0;border-color:#d8b15b">
+<div class="season-head"><strong>استيراد الحلقات تلقائيًا من API</strong><span class="tg tp">استيراد ذكي</span></div>
+<p class="hint">الصق رابط action=posts الخاص بالموسم. سيتم جلب الحلقات وترتيبها، وإنشاء رابط action=stream باستخدام realid لكل حلقة. الاستيراد يحدّث الحلقات المطابقة ولا يكررها.</p>
+<div class="grid">
+<label class="field full">رابط API للموسم<input id="apiImportUrl" type="url" dir="ltr" value="https://cima.aliyoussef7k.workers.dev/?action=posts&amp;season_slug=%D9%85%D8%B3%D9%84%D8%B3%D9%84-%D8%A7%D8%AD%D9%84%D9%89-%D9%86%D8%B5%D9%8A%D8%A8-%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%85-%D8%A7%D9%84%D8%A7%D9%88%D9%84&amp;page=1&amp;per_page=700"></label>
+</div>
+<div class="actions"><button class="btn secondary" id="apiImportFetch" type="button">جلب الحلقات</button><button class="btn" id="apiImportApply" type="button" hidden>إضافة الحلقات إلى النموذج</button></div>
+<p class="hint" id="apiImportInfo" style="margin:8px 0 0">لم يتم جلب الحلقات بعد.</p>
+<div id="apiImportPreview" class="status" hidden style="margin-top:8px"></div>
+</section>
+<div id="seasonsEditor"></div><div class="actions"><button class="btn secondary" id="addSeason" type="button">＋ إضافة موسم</button></div></div>
 </div><div class="actions"><button class="btn" id="saveSeries" type="submit">حفظ المسلسل على GitHub</button><button class="btn secondary" id="cancelEdit" type="button">إلغاء التعديل / مسح النموذج</button></div></form>
 </section>
 <datalist id="refList"></datalist><datalist id="uaList"></datalist>
@@ -580,6 +590,101 @@ function saveTokenPreference(){var v=$('token').value.trim();if($('rememberToken
 var savedToken='';try{savedToken=localStorage.getItem('seriesAdminToken')||''}catch(e){}if(savedToken){token=savedToken;$('token').value=savedToken;$('rememberToken').checked=true}
 $('rememberToken').addEventListener('change',function(){if($('rememberToken').checked){if(!$('token').value.trim()){$('rememberToken').checked=false;status('الصق التوكن أولًا ثم فعّل الحفظ.','bad');return}saveTokenPreference();status('تم حفظ التوكن على هذا المتصفح.','ok')}else{saveTokenPreference();status('تم حذف التوكن المحفوظ من هذا المتصفح.','ok')}});
 $('token').addEventListener('change',function(){token=$('token').value.trim();saveTokenPreference()});$('token').addEventListener('input',function(){token=$('token').value.trim();saveTokenPreference()});
+/* ===== استيراد مواسم الحلقات من API خارجي ===== */
+var pendingApiImport=null;
+function apiNormName(v){return String(v||'').toLowerCase().replace(/[أإآٱ]/g,'ا').replace(/[ًٌٍَُِّْـ]/g,'').replace(/مسلسل/g,'').replace(/[^\\u0600-\\u06FFa-z0-9]/g,'')}
+function apiEpisodeNumber(ep){var n=ep&&ep.meta&&ep.meta.number;if(n!==undefined&&n!==null&&String(n).trim()!==''){var z=parseInt(n,10);if(isFinite(z))return z}var m=String(ep&&ep.title||'').match(/الحلقة\\s*(\\d+)/);return m?parseInt(m[1],10):0}
+function apiUnwrapPosts(j){
+  if(Array.isArray(j))return j;
+  var candidates=[j&&j.posts,j&&j.data,j&&j.results,j&&j.items,j&&j.episodes,j&&j.data&&j.data.posts,j&&j.data&&j.data.results,j&&j.response&&j.response.posts];
+  for(var i=0;i<candidates.length;i++){var v=candidates[i];if(Array.isArray(v))return v;if(v&&Array.isArray(v.posts))return v.posts;if(v&&Array.isArray(v.items))return v.items}
+  return [];
+}
+function apiStreamUrl(base,realid){
+  var u=new URL(base);u.search='';u.hash='';
+  u.searchParams.set('action','stream');u.searchParams.set('realid',String(realid));
+  return u.toString();
+}
+function apiMapEpisodes(posts,base){
+  var seen={},out=[];
+  posts.forEach(function(p){
+    var id=p&&(p.realid||p.id);if(id===undefined||id===null||String(id).trim()==='')return;
+    var key=String(id);if(seen[key])return;seen[key]=1;
+    var num=apiEpisodeNumber(p);
+    var raw=String(p.title||'').trim();
+    var label=raw.match(/الحلقة\\s*(.+)$/);
+    var title=label?'الحلقة '+label[1].trim():(num?'الحلقة '+num:raw);
+    if(!title)title='الحلقة '+(num||out.length+1);
+    out.push({t:title,u:apiStreamUrl(base,key),realid:key,apiNumber:num||out.length+1});
+  });
+  out.sort(function(a,b){return (a.apiNumber||999999)-(b.apiNumber||999999)});
+  return out;
+}
+$('apiImportFetch').onclick=async function(){
+  var input=$('apiImportUrl').value.trim(),info=$('apiImportInfo'),preview=$('apiImportPreview'),apply=$('apiImportApply');
+  pendingApiImport=null;apply.hidden=true;preview.hidden=true;
+  if(!/^https?:\\/\\//i.test(input)){info.textContent='أدخل رابط API صحيحًا.';return}
+  var btn=$('apiImportFetch');btn.disabled=true;btn.textContent='جاري جلب الحلقات…';info.textContent='جارٍ الاتصال بمصدر الحلقات…';
+  try{
+    var response=await fetch(input,{cache:'no-store',headers:{'Accept':'application/json'}});
+    var body=await response.text();if(!response.ok)throw new Error('HTTP '+response.status);
+    var data;try{data=JSON.parse(body)}catch(_){throw new Error('الاستجابة ليست JSON. تأكد أن الرابط هو action=posts وليس action=stream.')}
+    var posts=apiUnwrapPosts(data);
+    if(!posts.length)throw new Error('لم أجد قائمة حلقات في الاستجابة. يجب أن تحتوي على posts أو data أو results.');
+    var parsedUrl=new URL(input),slug=parsedUrl.searchParams.get('season_slug');
+    if(slug){var filtered=posts.filter(function(p){return !p.season_slug||p.season_slug===slug});if(filtered.length)posts=filtered}
+    var episodes=apiMapEpisodes(posts,input);
+    if(!episodes.length)throw new Error('لم يتم العثور على realid صالح للحلقات.');
+    var first=posts[0]||{},seriesName=(first.series_info&&first.series_info.name)||first.serienameslug||first.series_slug||'';
+    seriesName=String(seriesName).replace(/^مسلسل\\s*/,'').trim();
+    var date=String(first.date||'').slice(0,4),story=(first.meta&&first.meta.story)||'';
+    var imageUrl=first.thumbnail||'';
+    var genres=first.terms&&first.terms.genre;
+    var genre=Array.isArray(genres)?genres.map(function(g){return g.name}).filter(Boolean).slice(0,3).join('، '):'';
+    pendingApiImport={episodes:episodes,posts:posts,base:input,title:seriesName,image:imageUrl,year:parseInt(date,10)||2026,description:story,genre:genre,seasonSlug:slug};
+    info.textContent='تم جلب '+episodes.length+' حلقة بنجاح. راجع المعاينة ثم أضفها إلى النموذج.';
+    preview.hidden=false;preview.textContent='عدد الحلقات: '+episodes.length+'\\nأول حلقة: '+episodes[0].t+'\\nآخر حلقة: '+episodes[episodes.length-1].t+'\\nمثال رابط التشغيل: '+episodes[0].u;
+    apply.hidden=false;
+  }catch(err){
+    info.textContent='تعذر جلب الحلقات: '+(err&&err.message?err.message:'خطأ غير معروف')+' — إذا ظهر خطأ CORS فالمصدر يحتاج تفعيل Access-Control-Allow-Origin.';
+  }finally{btn.disabled=false;btn.textContent='جلب الحلقات'}
+};
+$('apiImportApply').onclick=function(){
+  if(!pendingApiImport||!pendingApiImport.episodes.length)return;
+  var imp=pendingApiImport,name=imp.title||'أحلى نصيب',norm=apiNormName(name);
+  var idx=series.findIndex(function(x){return apiNormName(x.t)===norm||apiNormName(x.t).indexOf(norm)>-1||norm.indexOf(apiNormName(x.t))>-1});
+  var seasons;
+  if(idx>=0){
+    editSeries(idx);
+    var existing=series[idx],oldSeasons=JSON.parse(JSON.stringify(existing.ss||[]));
+    if(oldSeasons.length===1){
+      var old=oldSeasons[0],byNum={};
+      old.forEach(function(ep){var n=ep.apiNumber||((String(ep.t||'').match(/(\\d+)/)||[])[1]);if(n)byNum[parseInt(n,10)]=ep});
+      var used={};
+      var merged=imp.episodes.map(function(ep){var prior=byNum[ep.apiNumber];if(prior){used[ep.apiNumber]=1;var next={t:ep.t,u:ep.u,realid:ep.realid,apiNumber:ep.apiNumber};if(prior.at)next.at=prior.at;return next}return ep});
+      old.forEach(function(ep){var n=ep.apiNumber||((String(ep.t||'').match(/(\\d+)/)||[])[1]);n=parseInt(n,10);if(n&&!used[n]&&!imp.episodes.some(function(ne){return ne.apiNumber===n}))merged.push(ep)});
+      merged.sort(function(a,b){return (a.apiNumber||parseInt((String(a.t||'').match(/(\\d+)/)||[])[1],10)||999999)-(b.apiNumber||parseInt((String(b.t||'').match(/(\\d+)/)||[])[1],10)||999999)});
+      seasons=[merged];
+    }else{
+      seasons=oldSeasons.concat([imp.episodes]);
+    }
+    $('title').value=existing.t||name;
+  }else{
+    resetForm();seasons=[imp.episodes];
+    $('title').value=name;
+    $('year').value=imp.year;
+    $('genre').value=imp.genre||'مسلسل';
+    $('description').value=imp.description||'';
+    if(imp.image)$('image').value=imp.image;
+    $('rating').value='0.0';$('color').value='#7c5cff';
+  }
+  renderSeasonEditor(seasons);
+  pendingApiImport=null;$('apiImportApply').hidden=true;
+  $('apiImportInfo').textContent='تم تجهيز '+imp.episodes.length+' حلقة في النموذج. اضغط «حفظ المسلسل على GitHub» لحفظ التحديث.';
+  $('apiImportPreview').hidden=true;
+  $('saveSeries').scrollIntoView({behavior:'smooth',block:'center'});
+};
+
 $('form').onsubmit=async function(e){e.preventDefault();if(!token){status('أدخل Token واتصل أولًا.','bad');return}var item;try{item=formToSeries();if(!item.t)throw new Error('اكتب اسم المسلسل.')}catch(err){status(err.message,'bad');return}var prev=editingIndex>=0?series[editingIndex]:null,prevIndex=editingIndex;if(prevIndex>=0){item.k=prev.k||item.k;if(prev.pin)item.pin=true;if(prev.rpS)item.rpS=prev.rpS;if(prev.addedAt)item.addedAt=prev.addedAt;else delete item.addedAt;series[prevIndex]=item}else{series.unshift(item)}$('saveSeries').disabled=true;var ok=await saveData((prev?'Update':'Add')+' series: '+item.t);$('saveSeries').disabled=false;if(ok){learnFrom(item);resetForm()}else{if(prevIndex>=0)series[prevIndex]=prev;else series.shift();drawList()}};
 $('cancelEdit').onclick=resetForm;$('addSeason').onclick=function(){addSeasonEditor([{}]);renumberSeasons()};renderSeasonEditor();renderPresets();
 window.addEventListener('pagehide',function(){token='';$('token').value=''});
