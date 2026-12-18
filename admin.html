@@ -667,10 +667,12 @@ $('apiImportApply').onclick=function(){
   var idx=-1;
   if(norm)idx=series.findIndex(function(x){var xn=apiNormName(x.t);return xn&& (xn===norm||(Math.min(xn.length,norm.length)>=5&&(xn.indexOf(norm)>-1||norm.indexOf(xn)>-1)))});
   var currentName=apiNormName($('title').value);
-  var isSameEditing=editingIndex>=0&&series[editingIndex]&&apiNormName(series[editingIndex].t)===currentName&&currentName===norm;
+  var draftSeasons=currentName&&currentName===norm?getSeasonsFromEditor():null;
+  var hasDraft=draftSeasons&&draftSeasons.some(function(season){return season.some(function(ep){return !!ep.u})});
+  var isSameEditing=currentName&&currentName===norm&&((editingIndex>=0&&series[editingIndex]&&apiNormName(series[editingIndex].t)===currentName)||(editingIndex<0&&hasDraft));
   var seasons;
   if(isSameEditing){
-    seasons=getSeasonsFromEditor();
+    seasons=draftSeasons;
   }else if(idx>=0){
     editSeries(idx);
     seasons=getSeasonsFromEditor();
