@@ -235,10 +235,11 @@ function partnerHostAllowed(value) {
   }
 }
 
-function applyPartnerKey(headers, target, enabled, env) {
-  if (!enabled) return true;
-  if (!env.PARTNER_KEY || !partnerHostAllowed(target)) return false;
-  headers.set("x-partner-key", env.PARTNER_KEY);
+function applyPartnerKey(headers, target, enabled, env, episodeKey = "") {
+  if (!enabled && !episodeKey) return true;
+  const value = String(episodeKey || env.PARTNER_KEY || "").trim();
+  if (!value || !partnerHostAllowed(target)) return false;
+  headers.set("x-partner-key", value);
   return true;
 }
 
@@ -249,7 +250,8 @@ function partnerError(cors, message, status = 403) {
 
 async function handleMpd(u, cors, env) {
   const key = u.searchParams.get("key") || "";
-  const partner = env.PARTNER_ENABLED === true && u.searchParams.get("partner") === "1";
+  const episodeKey = u.searchParams.get("partnerKey") || "";
+  const partner = (env.PARTNER_ENABLED === true && u.searchParams.get("partner") === "1") || !!episodeKey;
   const ua = partnerUA(u.searchParams.get("ua") || DEF_UA, partner, env.PARTNER_UA_SUFFIX);
   const ref = u.searchParams.get("ref") || "";
   const cookie = u.searchParams.get("cookie") || "";
@@ -264,12 +266,12 @@ async function handleMpd(u, cors, env) {
     return new Response("invalid url", { status: 400, headers: cors });
   }
 
-  if (partner && !env.PARTNER_KEY) {
-    return partnerError(cors, "PARTNER_KEY secret is not configured", 500);
+  if (partner && !episodeKey && !env.PARTNER_KEY) {
+    return partnerError(cors, "Partner key is missing", 500);
   }
 
   const h = new Headers({ "User-Agent": ua });
-  if (!applyPartnerKey(h, t.href, partner, env)) {
+  if (!applyPartnerKey(h, t.href, partner, env, episodeKey)) {
     return partnerError(cors, "Partner host is not allowed; configure PARTNER_HOSTS");
   }
 
@@ -300,7 +302,7 @@ async function handleMpd(u, cors, env) {
   };
 
   const mk = (abs) => needProxy
-    ? u.origin + "/p/" + encTok({ b: abs, ua, ref, cookie, origin, partner }) + "/"
+    ? u.origin + "/p/" + encTok({ b: abs, ua, ref, cookie, origin, partner, partnerKey: episodeKey }) + "/"
     : abs;
 
   const pi = xml.search(/<Period\b/i);
@@ -365,9 +367,10 @@ async function handleSeg(u, req, cors, env) {
     return new Response("bad request", { status: 400, headers: cors });
   }
 
-  const partner = env.PARTNER_ENABLED === true && cfg.partner === true;
-  if (partner && !env.PARTNER_KEY) {
-    return partnerError(cors, "PARTNER_KEY secret is not configured", 500);
+  const episodeKey = cfg.partnerKey || "";
+  const partner = (env.PARTNER_ENABLED === true && cfg.partner === true) || !!episodeKey;
+  if (partner && !episodeKey && !env.PARTNER_KEY) {
+    return partnerError(cors, "Partner key is missing", 500);
   }
 
   const h = new Headers({ "User-Agent": partnerUA(cfg.ua || DEF_UA, partner, env.PARTNER_UA_SUFFIX) });
@@ -436,7 +439,8 @@ export default {
 
     const target = u.searchParams.get("url");
 
-    const partner = env.PARTNER_ENABLED === true && u.searchParams.get("partner") === "1";
+    const episodeKey = u.searchParams.get("partnerKey") || "";
+    const partner = (env.PARTNER_ENABLED === true && u.searchParams.get("partner") === "1") || !!episodeKey;
     let ua = partnerUA(u.searchParams.get("ua") || DEF_UA, partner, env.PARTNER_UA_SUFFIX);
     const ref = u.searchParams.get("ref");
     const cookie = u.searchParams.get("cookie") || "";
@@ -464,8 +468,8 @@ export default {
       });
     }
 
-    if (partner && !env.PARTNER_KEY) {
-      return partnerError(cors, "PARTNER_KEY secret is not configured", 500);
+    if (partner && !episodeKey && !env.PARTNER_KEY) {
+      return partnerError(cors, "Partner key is missing", 500);
     }
 
     const makeHeaders = (currentRef = ref, requestUrl = currentUrl) => {
@@ -479,7 +483,7 @@ export default {
       });
 
       if (cookie) h.set("Cookie", cookie);
-      applyPartnerKey(h, requestUrl, partner, env);
+      applyPartnerKey(h, requestUrl, partner, env, episodeKey);
 
       if (currentRef) {
         h.set("Referer", currentRef);
@@ -501,7 +505,7 @@ export default {
     let currentUrl = targetUrl.href;
     let r;
     for (let i = 0; i < 5; i++) {
-      if (partner && !partnerHostAllowed(currentUrl, env)) {
+      if (partner && !partnerHostAllowed(currentUrl)) {
         return partnerError(cors, "Partner host is not allowed; configure PARTNER_HOSTS");
       }
       r = await fetch(currentUrl, {
