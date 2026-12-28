@@ -191,6 +191,33 @@ body{background:radial-gradient(ellipse at 82% -10%,#302610 0,transparent 34%),r
 <div id="adStatus" class="status" role="status">اتصل بـ GitHub أولًا، ثم حمّل إعدادات الإعلان أو احفظها.</div>
 </section>
 
+
+<section class="panel" id="pPartnerSettings">
+<h2>9) إعدادات تشغيل روابط Partner</h2>
+<p class="hint">تحدد الإعدادات الروابط التي تحتاج متطلبات Partner. المفتاح السري لا يُحفظ هنا ولا داخل GitHub العام؛ يجب ضبطه كـ Secret داخل Cloudflare Worker.</p>
+<div class="grid">
+<label class="field full">حالة Partner
+<select id="partnerEnabled"><option value="false">متوقف</option><option value="true">مفعّل</option></select>
+</label>
+<label class="field full">نطاقات روابط Partner (Hostnames)
+<textarea id="partnerHosts" rows="3" dir="ltr" placeholder="vid10.example.com&#10;video.example.net"></textarea>
+<span class="hint">اكتب اسم النطاق فقط، كل نطاق في سطر. لا تضع https:// أو مسار الرابط. اتركه فارغًا حتى تحدد النطاقات التي أكدها مزود الخدمة.</span>
+</label>
+<label class="field full">النص المضاف لنهاية User-Agent
+<input id="partnerUaSuffix" type="text" dir="ltr" value="SuperLiveTV-Partner/1">
+</label>
+<label class="field full">هيدر Partner
+<input type="text" dir="ltr" value="x-partner-key" readonly>
+<span class="hint">قيمة الهيدر السرية تُقرأ من Cloudflare Worker Secret باسم PARTNER_KEY، ولا تظهر في هذه اللوحة.</span>
+</label>
+</div>
+<div class="actions">
+<button class="btn secondary" id="partnerLoad" type="button">تحميل إعدادات Partner</button>
+<button class="btn" id="partnerSave" type="button">حفظ إعدادات Partner</button>
+</div>
+<div id="partnerStatus" class="status" role="status">اتصل بـ GitHub أولًا، ثم حمّل الإعدادات أو احفظها.</div>
+</section>
+
 <section class="panel" id="pSecurity"><h2>مهم بخصوص الأمان</h2><p class="warning">لا تضع GitHub Token داخل ملف المكتبة الرئيسي أو ملف الإدارة كقيمة ثابتة. لا تستخدم Token بصلاحيات واسعة؛ أنشئ Fine-grained token للمستودع الجديد فقط، مع Contents: Read and write. لا ترفع هذا الرمز إلى GitHub.</p></section>
 </main>
 <script>
@@ -1910,7 +1937,59 @@ document.addEventListener('xsync',function(){gsCache=null});
 <!-- ===== نهاية إضافة 2 ===== -->
 
 <!-- ===== إضافة 3: أسماء حلقات TMDB + ترتيب الحلقات بالسحب + إعادة ترقيم + تحليلات مسلسل + فحص البلاغات =====
-     تُلصق قبل </body> وبعد إضافة 2. لا تغيّر أي كود موجود. -->
+     تُلصق قبل 
+<script>
+/* ===== إعدادات Partner المشتركة: لا تحفظ المفتاح السري في المستودع ===== */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var PATH='partner-settings.json', sha=null;
+function statusP(msg,kind){$('partnerStatus').textContent=msg;$('partnerStatus').className='status'+(kind?' '+kind:'')}
+function api(){var c=config();return repoUrl(c,'/contents/'+PATH+'?ref='+encodeURIComponent(c.branch))}
+function form(){return {
+ enabled:$('partnerEnabled').value==='true',
+ hosts:$('partnerHosts').value.split(/[\\n,;]+/).map(function(x){return x.trim().toLowerCase().replace(/^https?:\\/\\//,'').replace(/\\/.*$/,'')}).filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i}),
+ userAgentSuffix:$('partnerUaSuffix').value.trim()||'SuperLiveTV-Partner/1',
+ headerName:'x-partner-key',
+ secretName:'PARTNER_KEY'
+}}
+function put(o){
+ $('partnerEnabled').value=String(o.enabled===true);
+ $('partnerHosts').value=Array.isArray(o.hosts)?o.hosts.join('\\n'):'';
+ $('partnerUaSuffix').value=o.userAgentSuffix||'SuperLiveTV-Partner/1';
+}
+async function load(){
+ if(!token){statusP('اتصل بـ GitHub أولًا باستخدام التوكن.','bad');return}
+ $('partnerLoad').disabled=true;
+ try{
+  var r=await fetch(api(),{headers:headers(),cache:'no-store'});
+  if(r.status===404){sha=null;put({});statusP('لم يُنشأ ملف الإعدادات بعد. اضغط حفظ لإنشائه.','');}
+  else{var j=await r.json();if(!r.ok)throw new Error(j.message||('HTTP '+r.status));sha=j.sha;put(JSON.parse(fromB64(j.content||'')));statusP('تم تحميل إعدادات Partner.','ok')}
+ }catch(e){statusP('تعذر تحميل الإعدادات: '+e.message,'bad')}
+ $('partnerLoad').disabled=false;
+}
+async function save(){
+ if(!token){statusP('اتصل بـ GitHub أولًا باستخدام التوكن.','bad');return}
+ var o=form();
+ if(o.enabled&&!o.hosts.length){statusP('أضف نطاق Partner واحدًا على الأقل قبل التفعيل.','bad');return}
+ $('partnerSave').disabled=true;
+ try{
+  if(sha===null){var q=await fetch(api(),{headers:headers(),cache:'no-store'});if(q.ok){var old=await q.json();sha=old.sha}else if(q.status!==404){var er=await q.json();throw new Error(er.message||('HTTP '+q.status))}}
+  var c=config(),body={message:'Update Partner playback settings',content:toB64(JSON.stringify(o,null,2)+'\\n'),branch:c.branch};
+  if(sha)body.sha=sha;
+  var r=await fetch(repoUrl(c,'/contents/'+PATH),{method:'PUT',headers:headers(),body:JSON.stringify(body)});
+  var j=await r.json();if(!r.ok)throw new Error(j.message||('HTTP '+r.status));
+  sha=j.content&&j.content.sha||null;
+  statusP('تم حفظ إعدادات Partner في GitHub. ملاحظة: يلزم تحديث الـWorker ليقرأ هذا الملف ويضيف الهيدر والـUser-Agent أثناء طلب الفيديو.','ok');
+ }catch(e){statusP('فشل حفظ الإعدادات: '+e.message,'bad')}
+ $('partnerSave').disabled=false;
+}
+$('partnerLoad').addEventListener('click',load);
+$('partnerSave').addEventListener('click',save);
+})();
+</script>
+
+</body> وبعد إضافة 2. لا تغيّر أي كود موجود. -->
 <style>
 .xgrip{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);cursor:grab;touch-action:none;user-select:none;flex:none;margin-inline-end:6px}
 .xgrip svg{width:16px;height:16px;fill:currentColor}
