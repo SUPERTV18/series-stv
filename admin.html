@@ -208,7 +208,7 @@ body{background:radial-gradient(ellipse at 82% -10%,#302610 0,transparent 34%),r
 <span class="hint">قيمة الهيدر السرية تُقرأ من Cloudflare Worker Secret باسم PARTNER_KEY، ولا تظهر في هذه اللوحة.</span>
 </label>
 </div>
-<div class="actions">
+<div class="actions" style="margin-bottom:14px">
 <button class="btn secondary" id="partnerLoad" type="button">تحميل إعدادات Partner</button>
 <button class="btn" id="partnerSave" type="button">حفظ إعدادات Partner</button>
 </div>
@@ -397,7 +397,7 @@ $('undoBtn').onclick=async function(){
 var PROXY='https://seties.super-stv.workers.dev/';
 function enc(x){return encodeURIComponent(x)}
 function checkUrl(ep){
-  var u=(ep.u||'').trim(),ua=(ep.ua||'').trim(),rf=(ep.ref||'').trim(),og=(ep.origin||'').trim(),base=PROXY.replace(/\/?$/,'/'),q='?url='+enc(u)+(ua?'&ua='+enc(ua):'')+(rf?'&ref='+enc(rf):'')+(og?'&origin='+enc(og):'');
+  var u=(ep.u||'').trim(),ua=(ep.ua||'').trim(),rf=(ep.ref||'').trim(),og=(ep.origin||'').trim(),base=PROXY.replace(/\/?$/,'/'),q='?url='+enc(u)+(ua?'&ua='+enc(ua):'')+(rf?'&ref='+enc(rf):'')+(og?'&origin='+enc(og):'')+(ep.partner?'&partner=1':'')+(ep.partner&&ep.partnerKey?'&pk='+enc(String(ep.partnerKey).trim()):'');
   if(/[?&]action=stream(?:&|$)/i.test(u)||/[?&]realid=/i.test(u))return base+'proxy.m3u8'+q;
   var path=/\.m3u8(?:$|\?)/i.test(u)?'proxy.m3u8':(/\.mp4(?:$|\?)/i.test(u)?'proxy.mp4':'proxy');
   return base+path+q;
@@ -1668,18 +1668,18 @@ body{display:flex;align-items:stretch;background:#080808!important}
 (function(){
  if(document.getElementById('superTvProMounted')) return;
  var wrap=document.querySelector('main.wrap'); if(!wrap)return;
- var ids=['pConnect','pForm','pPresets','pList','pViews','pBackup','pCheck','pReports','pAdSettings','pSecurity'];
+ var ids=['pConnect','pForm','pPresets','pList','pViews','pBackup','pCheck','pReports','pAdSettings','pPartnerSettings','pSecurity'];
  var panels=ids.map(function(id){return document.getElementById(id)}).filter(Boolean);
  var shell=document.createElement('div');shell.className='super-shell';shell.id='superTvProMounted';
  var sidebar=document.createElement('aside');sidebar.className='super-sidebar';sidebar.id='superSidebar';
  sidebar.innerHTML='<div class="super-brand"><div class="super-logo">STV</div><div class="nl"><strong>SUPER TV</strong><small>ADMIN CONTROL</small></div><button type="button" class="super-collapse" id="superCollapse" aria-label="طيّ القائمة" title="طيّ / فتح القائمة">⇆</button></div><div class="super-nav-label nl">مساحة الإدارة</div><nav class="super-nav" aria-label="القائمة الرئيسية">'+
- [['home','⌂','الرئيسية'],['add','＋','إضافة محتوى'],['list','▤','إدارة المكتبة'],['dash','◧','الملخص والسجل'],['stats','▥','الإحصائيات والتقارير'],['ads','◈','الإعلانات والعداد'],['tools','✦','أدوات متقدمة'],['settings','⚙','الاتصال والإعدادات']].map(function(n,i){return '<button class="'+(i?'':'active')+'" data-page="'+n[0]+'" title="'+n[2]+'"><span class="nav-ico">'+n[1]+'</span><span class="nl">'+n[2]+'</span></button>'}).join('')+
+ [['home','⌂','الرئيسية'],['add','＋','إضافة محتوى'],['list','▤','إدارة المكتبة'],['dash','◧','الملخص والسجل'],['stats','▥','الإحصائيات والتقارير'],['ads','◈','الإعلانات والعداد'],['partner','⚡','إعدادات Partner'],['tools','✦','أدوات متقدمة'],['settings','⚙','الاتصال والإعدادات']].map(function(n,i){return '<button class="'+(i?'':'active')+'" data-page="'+n[0]+'" title="'+n[2]+'"><span class="nav-ico">'+n[1]+'</span><span class="nl">'+n[2]+'</span></button>'}).join('')+
  '</nav><div class="super-side-foot"><button type="button" class="super-out" id="superOut" title="تسجيل الخروج"><span class="nav-ico">⏻</span><span class="nl">تسجيل الخروج</span></button><div class="nl"><b><span class="super-live-dot"></span>مركز التحكم</b>SUPER TV · CONTROL CENTER</div></div>';
  var main=document.createElement('div');main.className='super-main';
  var top=document.createElement('div');top.className='super-topbar';top.innerHTML='<div style="display:flex;align-items:center;gap:11px"><button class="super-mobile-menu" id="superMenu" aria-label="فتح القائمة">☰</button><div><div class="super-breadcrumb">SUPER TV <span style="color:#536274">/</span> <b id="superCrumb">الرئيسية</b></div></div></div><div class="super-topright"><span class="super-version">ADMIN PANEL · 2026</span></div>';
  var content=document.createElement('div');content.className='super-content';
  var pages={};
- ['home','add','list','dash','stats','ads','tools','settings'].forEach(function(k){var p=document.createElement('div');p.className='super-page'+(k==='home'?' active':'');p.dataset.pageview=k;content.appendChild(p);pages[k]=p});
+ ['home','add','list','dash','stats','ads','partner','tools','settings'].forEach(function(k){var p=document.createElement('div');p.className='super-page'+(k==='home'?' active':'');p.dataset.pageview=k;content.appendChild(p);pages[k]=p});
  pages.home.innerHTML='<div class="super-hero"><div><div class="super-kicker">SUPER TV · CONTROL CENTER</div><h1>كل مكتبتك، تحت سيطرتك.</h1><p>لوحة إدارة موحّدة للمسلسلات والأفلام والإعلانات والمشاهدات. اختار القسم وابدأ إدارة المحتوى من واجهة مصممة للعمل على الكمبيوتر والموبايل.</p><div class="super-hero-actions"><button class="btn" data-goto="add">＋ إضافة محتوى</button><button class="btn secondary" data-goto="settings">ربط GitHub ↗</button></div></div><div class="super-hero-art"><div class="super-ring"></div><div class="super-monogram">STV</div></div></div>'+
  '<div class="super-stat-grid"><div class="super-stat"><div class="super-stat-head"><span>عناصر القسم المحمّل</span><span class="super-stat-ico">▤</span></div><strong id="superCount">—</strong><small>يتحدث بعد تحميل ملف JSON</small></div><div class="super-stat"><div class="super-stat-head"><span>حالة الاتصال</span><span class="super-stat-ico">⌁</span></div><strong id="superConnection" style="font-size:20px">غير متصل</strong><small>اتصل بالمستودع لبدء الإدارة</small></div><div class="super-stat"><div class="super-stat-head"><span>إعدادات الإعلان</span><span class="super-stat-ico">◈</span></div><strong style="font-size:20px">متحكم بها</strong><small>الرابط والتصميم والعداد</small></div><div class="super-stat"><div class="super-stat-head"><span>واجهة الإدارة</span><span class="super-stat-ico">✧</span></div><strong style="font-size:20px">2026</strong><small>تصميم متجاوب مع الشاشات</small></div></div>'+
  '<div class="super-section-head"><div><h2>الوصول السريع</h2><p>انتقل مباشرة إلى المهمة التي تريدها</p></div></div><div class="super-shortcuts">'+
@@ -1689,21 +1689,21 @@ body{display:flex;align-items:stretch;background:#080808!important}
  '<button class="super-shortcut" data-goto="stats"><span class="shortcut-ico">▥</span><b>المشاهدات والتقارير</b><small>عرض الأرقام وفحص الروابط والبلاغات</small></button>'+
  '<button class="super-shortcut" data-goto="settings"><span class="shortcut-ico">⚙</span><b>إعدادات GitHub</b><small>ربط المستودع واختيار ملف JSON</small></button>'+
  '<button class="super-shortcut" data-goto="settings"><span class="shortcut-ico">⇧</span><b>النسخ الاحتياطي</b><small>تنزيل نسخة أو استعادة ملف محفوظ</small></button></div>';
- var headings={dash:['الملخص والسجل','إحصائيات كل الأقسام وسجل التغييرات والتصدير.'],tools:['أدوات متقدمة','نقل واستبدال وفرز وفحص جودة البيانات.'],add:['إدارة المحتوى','أضف المحتوى وحدّث بياناته وإعداداته.'],list:['مكتبة المحتوى','استعرض العناصر الموجودة في ملف JSON وعدّلها.'],stats:['الإحصائيات والتقارير','المشاهدات، النسخ الاحتياطي، فحص الروابط وبلاغات المستخدمين.'],ads:['الإعلانات والعداد','تحكم في شكل الإعلان والرابط والوقت قبل تشغيل الحلقة.'],settings:['الاتصال والإعدادات','إعداد المستودع وبيانات الاتصال وخيارات الأمان.']};
+ var headings={dash:['الملخص والسجل','إحصائيات كل الأقسام وسجل التغييرات والتصدير.'],tools:['أدوات متقدمة','نقل واستبدال وفرز وفحص جودة البيانات.'],add:['إدارة المحتوى','أضف المحتوى وحدّث بياناته وإعداداته.'],list:['مكتبة المحتوى','استعرض العناصر الموجودة في ملف JSON وعدّلها.'],stats:['الإحصائيات والتقارير','المشاهدات، النسخ الاحتياطي، فحص الروابط وبلاغات المستخدمين.'],ads:['الإعلانات والعداد','تحكم في شكل الإعلان والرابط والوقت قبل تشغيل الحلقة.'],partner:['إعدادات Partner','تفعيل روابط Partner وإضافة المفتاح والـ User-Agent أثناء التشغيل.'],settings:['الاتصال والإعدادات','إعداد المستودع وبيانات الاتصال وخيارات الأمان.']};
  Object.keys(headings).forEach(function(k){var h=document.createElement('div');h.innerHTML='<h1 class="super-page-title">'+headings[k][0]+'</h1><p class="super-page-desc">'+headings[k][1]+'</p>';pages[k].appendChild(h)});
- var map={pForm:'add',pPresets:'add',pList:'list',pViews:'stats',pBackup:'stats',pCheck:'stats',pReports:'stats',pAdSettings:'ads',pConnect:'settings',pSecurity:'settings'};
+ var map={pForm:'add',pPresets:'add',pList:'list',pViews:'stats',pBackup:'stats',pCheck:'stats',pReports:'stats',pAdSettings:'ads',pPartnerSettings:'partner',pConnect:'settings',pSecurity:'settings'};
  panels.forEach(function(el){var pg=pages[map[el.id]||'settings'];pg.appendChild(el)});
  document.querySelectorAll('datalist').forEach(function(el){document.body.appendChild(el)});
  var extras=Array.prototype.slice.call(wrap.children).filter(function(e){return e.tagName==='SECTION'&&ids.indexOf(e.id)<0});
  extras.forEach(function(el){var k=el.id==='xDash'?'dash':el.id==='pTools'?'tools':el.id==='pDaily'?'stats':'settings';pages[k].appendChild(el)});
  var keepEls=panels.concat(extras);wrap.innerHTML='';wrap.style.maxWidth='none';wrap.style.margin='0';wrap.style.padding='0';wrap.appendChild(top);wrap.appendChild(content);
  main.appendChild(wrap);shell.appendChild(sidebar);shell.appendChild(main);document.body.insertBefore(shell,document.body.firstChild);
- var titles={dash:'الملخص والسجل',tools:'أدوات متقدمة',home:'الرئيسية',add:'إضافة محتوى',list:'إدارة المكتبة',stats:'الإحصائيات والتقارير',ads:'الإعلانات والعداد',settings:'الاتصال والإعدادات'};
+ var titles={dash:'الملخص والسجل',tools:'أدوات متقدمة',home:'الرئيسية',add:'إضافة محتوى',list:'إدارة المكتبة',stats:'الإحصائيات والتقارير',ads:'الإعلانات والعداد',partner:'إعدادات Partner',settings:'الاتصال والإعدادات'};
  function go(key){if(!pages[key])return;Object.keys(pages).forEach(function(k){pages[k].classList.toggle('active',k===key)});sidebar.querySelectorAll('[data-page]').forEach(function(b){b.classList.toggle('active',b.dataset.page===key)});document.getElementById('superCrumb').textContent=titles[key]||'الرئيسية';sidebar.classList.remove('open');keepEls.forEach(function(e){if(e.style.display==='none')e.style.display=''});var dd=document.getElementById('xDash');if(dd)dd.removeAttribute('data-mode');window.scrollTo(0,0)}
  window.__stvGo=go;
  sidebar.addEventListener('click',function(e){var b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});
  content.addEventListener('click',function(e){var b=e.target.closest('[data-goto]');if(b)go(b.dataset.goto)});
-var PGMAP={home:'home',add:'add',list:'list',log:'dash',stats:'stats',ads:'ads',tools:'tools',set:'settings'};
+var PGMAP={home:'home',add:'add',list:'list',log:'dash',stats:'stats',ads:'ads',partner:'partner',tools:'tools',set:'settings'};
  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pg]');if(b){var k=PGMAP[b.getAttribute('data-pg')];if(k)go(k);return}if(e.target.closest&&e.target.closest('[data-edit],[data-chkedit],[data-redit]'))setTimeout(function(){go('add')},30)});
  document.getElementById('superOut').addEventListener('click',function(){var o=document.getElementById('xOut');if(o)o.click();go('settings')});
  var col=document.getElementById('superCollapse');function setCol(c){document.body.classList.toggle('sbc',c);try{localStorage.setItem('stv_sb',c?'1':'0')}catch(e){}}
@@ -1937,6 +1937,7 @@ document.addEventListener('xsync',function(){gsCache=null});
 
 <!-- ===== إضافة 3: أسماء حلقات TMDB + ترتيب الحلقات بالسحب + إعادة ترقيم + تحليلات مسلسل + فحص البلاغات =====
      تُلصق قبل 
+</body> وبعد إضافة 2. لا تغيّر أي كود موجود. -->
 <script>
 /* ===== إعدادات Partner المشتركة: لا تحفظ المفتاح السري في المستودع ===== */
 (function(){
@@ -1947,14 +1948,12 @@ function statusP(msg,kind){$('partnerStatus').textContent=msg;$('partnerStatus')
 function api(){var c=config();return repoUrl(c,'/contents/'+PATH+'?ref='+encodeURIComponent(c.branch))}
 function form(){return {
  enabled:$('partnerEnabled').value==='true',
- hosts:$('partnerHosts').value.split(/[\n,;]+/).map(function(x){return x.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'')}).filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i}),
  userAgentSuffix:$('partnerUaSuffix').value.trim()||'SuperLiveTV-Partner/1',
  headerName:'x-partner-key',
  secretName:'PARTNER_KEY'
 }}
 function put(o){
  $('partnerEnabled').value=String(o.enabled===true);
- $('partnerHosts').value=Array.isArray(o.hosts)?o.hosts.join('\n'):'';
  $('partnerUaSuffix').value=o.userAgentSuffix||'SuperLiveTV-Partner/1';
 }
 async function load(){
@@ -1986,8 +1985,6 @@ $('partnerLoad').addEventListener('click',load);
 $('partnerSave').addEventListener('click',save);
 })();
 </script>
-
-</body> وبعد إضافة 2. لا تغيّر أي كود موجود. -->
 <style>
 .xgrip{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;color:var(--mut);cursor:grab;touch-action:none;user-select:none;flex:none;margin-inline-end:6px}
 .xgrip svg{width:16px;height:16px;fill:currentColor}
@@ -3492,7 +3489,7 @@ async function detail(i){var r=R&&R.rows.filter(function(z){return z.i===i})[0];
  var el=Q('#spEps');if(el)el.innerHTML=list.map(function(e,k){return '<div class="ep"><span title="'+esc(e.l)+'" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(e.l)+'</span><div class="eb"><i style="width:'+Math.max(2,(v[k]||0)/m*100)+'%"></i></div><b>'+fmt(v[k])+'</b></div>'}).join('')}
 /* ---- تصدير ونسخ احتياطي ---- */
 function csv(){if(!R)return;var D=R.D,q=function(s){return '"'+String(s).replace(/"/g,'""')+'"'},L=[['العمل'].concat(D.map(function(d){return d.k})).concat(['الإجمالي','من البداية']).map(q).join(',')];sorted().forEach(function(r){L.push([q(r.x.t)].concat(r.v).concat([r.sum,r.life]).join(','))});
- var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='views-'+R.f.replace('.json','')+'-'+dayKey(new Date())+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='views-'+R.f.replace('.json','')+'-'+dayKey(new Date())+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
 function report(){if(!R)return;var D=R.D,sd=R.secD,sum=sd.reduce(function(a,b){return a+b},0),L=['📊 إحصائيات '+(SN[R.f]||''),'آخر '+D.length+' يوم: '+fmt(sum)+' مشاهدة · اليوم '+fmt(sd[sd.length-1]),'','🔥 الأعلى:'];R.rows.slice().sort(function(a,b){return b.sum-a.sum}).slice(0,10).forEach(function(r,k){L.push((k+1)+'. '+r.x.t+' — '+fmt(r.sum)+' (اليوم '+fmt(r.today)+')')});var t=L.join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){info('تم نسخ التقرير.')}).catch(function(){window.prompt('انسخ التقرير:',t)})}
 function gh(){var c=config();return repoUrl(c,'/contents/stats-archive.json')+'?ref='+encodeURIComponent(c.branch)}
 async function saveGh(){if(!token){info('اتصل بـ GitHub أولًا.');return}var b=Q('#spSave');b.disabled=true;try{var sha=null,r=await fetch(gh(),{headers:headers(),cache:'no-store'});if(r.ok){var j=await r.json();sha=j.sha;try{var old=JSON.parse(fromB64(j.content||''));var d=old.data||{};Object.keys(d).forEach(function(ns){Object.keys(d[ns]).forEach(function(k){cput(ns,k,d[ns][k])})})}catch(e){}}
