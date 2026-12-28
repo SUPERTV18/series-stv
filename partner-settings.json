@@ -1,9 +1,7 @@
 {
   "version": 1,
   "enabled": false,
-  "hosts": [
-    "vid10.zxhjuhgth1.xyz"
-  ],
+  "hosts": [],
   "userAgentSuffix": "SuperLiveTV-Partner/1",
   "headerName": "x-partner-key",
   "secretName": "PARTNER_KEY",
