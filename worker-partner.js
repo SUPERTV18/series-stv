@@ -226,22 +226,18 @@ function partnerUA(ua, enabled, suffix = PARTNER_UA_SUFFIX) {
     : value + (String(suffix).startsWith(" ") ? suffix : " " + suffix);
 }
 
-function partnerHostAllowed(value, env) {
-  let hostname;
-  try { hostname = new URL(value).hostname.toLowerCase(); }
-  catch { return false; }
-
-  const allowed = String(env.PARTNER_HOSTS || "")
-    .split(",")
-    .map(x => x.trim().toLowerCase())
-    .filter(Boolean);
-
-  return allowed.some(host => hostname === host || hostname.endsWith("." + host));
+function partnerHostAllowed(value) {
+  try {
+    const target = new URL(value);
+    return /^https?:$/.test(target.protocol) && !!target.hostname;
+  } catch {
+    return false;
+  }
 }
 
 function applyPartnerKey(headers, target, enabled, env) {
   if (!enabled) return true;
-  if (!env.PARTNER_KEY || !partnerHostAllowed(target, env)) return false;
+  if (!env.PARTNER_KEY || !partnerHostAllowed(target)) return false;
   headers.set("x-partner-key", env.PARTNER_KEY);
   return true;
 }
