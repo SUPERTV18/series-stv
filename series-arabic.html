@@ -643,16 +643,16 @@ function show(i){trackAdNavigation();
     E[k].classList.add('done');
     upd();
     var fin=u;
-    var partner=ep.partner===true,partnerArg=partner?'&partner=1':'';
+    var partner=ep.partner===true,partnerArg=partner?'&partner=1':'',partnerKey=(ep.partnerKey||'').trim(),partnerKeyArg=partnerKey?'&partnerKey='+encodeURIComponent(partnerKey):'';
     var auth=(ua?'&ua='+encodeURIComponent(ua):'')+
       (rf?'&ref='+encodeURIComponent(rf):'')+
       (og?'&origin='+encodeURIComponent(og):'')+
-      (ck?'&cookie='+encodeURIComponent(ck):'')+partnerArg;
+      (ck?'&cookie='+encodeURIComponent(ck):'')+partnerArg+partnerKeyArg;
     var isStreamResolver=/[?&]action=stream(?:&|$)/i.test(u)||/[?&]realid=/i.test(u);
     if(PROXY&&isStreamResolver){
       // أرسل بيانات الحلقة كاملة إلى الـ Worker؛ هو يستخرج رابط البث من JSON.
       fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+auth;
-    }else if(PROXY&&(ua||rf||og||ck||partner)){
+    }else if(PROXY&&(ua||rf||og||ck||partner||partnerKey)){
       var path=/\.m3u8(?:$|\?)/i.test(u)?'proxy.m3u8':(/\.mp4(?:$|\?)/i.test(u)?'proxy.mp4':'proxy');
       fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(u)+auth;
     }
