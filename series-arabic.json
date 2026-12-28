@@ -342,6 +342,11 @@
           "apiNumber": 20,
           "apiSeasonSlug": "مسلسل-بيت-بابا-الموسم-الثاني",
           "at": "2026-12-27T21:15:47.117Z"
+        },
+        {
+          "t": "الحلقة 21",
+          "u": "https://wecima.bar/api.php?action=stream&realid=235006",
+          "at": "2026-12-28T09:52:09.868Z"
         }
       ]
     ],
