@@ -565,7 +565,8 @@ function presetSel(box,kind,label){
 }
 function renderPresets(){
   $('refList').innerHTML=presets.ref.map(function(v){return '<option value="'+escapeHtml(v)+'">'}).join('');
-  $('uaList').innerHTML=presets.ua.map(function(v){return '<option value="'+escapeHtml(v)+'">'}).join('');\n  $('partnerKeyList').innerHTML=presets.partnerKey.map(function(v){return '<option value="'+escapeHtml(v)+'">'}).join('');
+  $('uaList').innerHTML=presets.ua.map(function(v){return '<option value="'+escapeHtml(v)+'">'}).join('');
+  $('partnerKeyList').innerHTML=presets.partnerKey.map(function(v){return '<option value="'+escapeHtml(v)+'">'}).join('');
   ['ref','ua','partnerKey'].forEach(function(k){
     var host=$(k+'Mgr');
     host.innerHTML=presets[k].length?presets[k].map(function(v,i){return '<div class="pset"><span class="tx">'+escapeHtml(v)+'</span><button type="button" class="mini-btn danger" data-pdel="'+k+'|'+i+'">حذف</button></div>'}).join(''):'<p class="hint" style="margin:6px 0 0">لسه مفيش قيم محفوظة.</p>';
@@ -574,7 +575,8 @@ function renderPresets(){
   document.querySelectorAll('.mini-sel').forEach(function(sel){fillSelect(sel,sel.dataset.kind,sel.dataset.label)});
 }
 $('addRef').onclick=function(){if(addPreset('ref',$('newRef').value)){$('newRef').value='';renderPresets()}};
-$('addUa').onclick=function(){if(addPreset('ua',$('newUa').value)){$('newUa').value='';renderPresets()}};\n$('addPartnerKey').onclick=function(){if(addPreset('partnerKey',$('newPartnerKey').value)){$('newPartnerKey').value='';renderPresets()}};
+$('addUa').onclick=function(){if(addPreset('ua',$('newUa').value)){$('newUa').value='';renderPresets()}};
+$('addPartnerKey').onclick=function(){if(addPreset('partnerKey',$('newPartnerKey').value)){$('newPartnerKey').value='';renderPresets()}};
 loadPresets();
 $('connect').onclick=loadData;$('clearToken').onclick=function(){token='';$('token').value='';status('تم مسح الرمز من ذاكرة الصفحة.','ok')};
 $('viewsRefresh').onclick=refreshViews;
