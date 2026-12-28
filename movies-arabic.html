@@ -790,13 +790,14 @@ function show(i){trackAdNavigation();
     E[k].classList.add('done');
     upd();
     var fin=u;
+    var partner=ep.partner===true,partnerArg=partner?'&partner=1':'';
     var isStreamResolver=/[?&]action=stream(?:&|$)/i.test(u)||/[?&]realid=/i.test(u);
     if(PROXY&&isStreamResolver){
       // أرسل رابط بيانات الحلقة إلى الـ Worker؛ هو يستخرج رابط البث من JSON.
-      fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'');
-    }else if(PROXY&&(ua||rf)){
+      fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg;
+    }else if(PROXY&&(ua||rf||partner)){
       var path=/\.m3u8(?:$|\?)/i.test(u)?'proxy.m3u8':(/\.mp4(?:$|\?)/i.test(u)?'proxy.mp4':'proxy');
-      fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'');
+      fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg;
     }
     
 
@@ -809,14 +810,14 @@ if (PROXY && kk) {
     '&key=' + encodeURIComponent(kk) +
     '&lic=own' +
     (ua ? '&ua=' + encodeURIComponent(ua) : '') +
-    (rf ? '&ref=' + encodeURIComponent(rf) : '');
+    (rf ? '&ref=' + encodeURIComponent(rf) : '') + partnerArg;
 }
 
 // بعض مصادر الفيديو تستخدم امتداد .jpg رغم أن المحتوى فيديو؛ مرّرها عبر مسار الفيديو في Worker بدل فتحها كصورة داخل WebView.
 if (PROXY && /\.jpg(?:$|\?)/i.test(u)) {
   fin = PROXY.replace(/\/?$/, '/') + 'proxy.mp4?url=' + encodeURIComponent(u) +
     (ua ? '&ua=' + encodeURIComponent(ua) : '') +
-    (rf ? '&ref=' + encodeURIComponent(rf) : '');
+    (rf ? '&ref=' + encodeURIComponent(rf) : '') + partnerArg;
 }
 
 // إرسال الرابط إلى مشغل AppCreator24
@@ -1022,16 +1023,16 @@ function playNow(x){
   // بعض مصادر الأفلام ترسل فيديو رغم أن الرابط ينتهي بـ .jpg؛ وجّهها لمسار الفيديو في الـ Worker.
   var isVideoJpg=/\.jpg(?:$|\?)/i.test(u);
   if(PROXY&&isVideoJpg){
-    fin=PROXY.replace(/\/?$/,'/')+'proxy.mp4?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'');
+    fin=PROXY.replace(/\/?$/,'/')+'proxy.mp4?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg;
   }else if(PROXY&&isRes){
-    fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'');
+    fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg;
   }else if(PROXY&&(ua||rf)){
     var path=/\.m3u8(?:$|\?)/i.test(u)?'proxy.m3u8':(/\.mp4(?:$|\?)/i.test(u)?'proxy.mp4':'proxy');
-    fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'');
+    fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg;
   }
   var kk=(ep.key||'').trim();
   if(PROXY&&kk){
-    fin=PROXY.replace(/\/?$/,'/')+'proxy.mpd?url='+encodeURIComponent(u)+'&key='+encodeURIComponent(kk)+'&lic=own'+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'');
+    fin=PROXY.replace(/\/?$/,'/')+'proxy.mpd?url='+encodeURIComponent(u)+'&key='+encodeURIComponent(kk)+'&lic=own'+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg;
   }
   if(counted)setTimeout(function(){window.location.href=fin},180);else window.location.href=fin;
 }
