@@ -199,10 +199,7 @@ body{background:radial-gradient(ellipse at 82% -10%,#302610 0,transparent 34%),r
 <label class="field full">حالة Partner
 <select id="partnerEnabled"><option value="false">متوقف</option><option value="true">مفعّل</option></select>
 </label>
-<label class="field full">نطاقات روابط Partner (Hostnames)
-<textarea id="partnerHosts" rows="3" dir="ltr" placeholder="vid10.example.com&#10;video.example.net"></textarea>
-<span class="hint">اكتب اسم النطاق فقط، كل نطاق في سطر. لا تضع https:// أو مسار الرابط. اتركه فارغًا حتى تحدد النطاقات التي أكدها مزود الخدمة.</span>
-</label>
+<div class="field full"><strong>النطاقات:</strong><p class="hint">لا نحدد هوستًا ثابتًا. عند اختيار «رابط Partner» للحلقة، يُرسل المفتاح إلى هوست رابط الفيديو نفسه، ويدعم ذلك اختلاف الهوستات بين الروابط.</p></div>
 <label class="field full">النص المضاف لنهاية User-Agent
 <input id="partnerUaSuffix" type="text" dir="ltr" value="SuperLiveTV-Partner/1">
 </label>
@@ -1971,7 +1968,6 @@ async function load(){
 async function save(){
  if(!token){statusP('اتصل بـ GitHub أولًا باستخدام التوكن.','bad');return}
  var o=form();
- if(o.enabled&&!o.hosts.length){statusP('أضف نطاق Partner واحدًا على الأقل قبل التفعيل.','bad');return}
  $('partnerSave').disabled=true;
  try{
   if(sha===null){var q=await fetch(api(),{headers:headers(),cache:'no-store'});if(q.ok){var old=await q.json();sha=old.sha}else if(q.status!==404){var er=await q.json();throw new Error(er.message||('HTTP '+q.status))}}
