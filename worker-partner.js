@@ -374,7 +374,7 @@ async function handleSeg(u, req, cors, env) {
   }
 
   const h = new Headers({ "User-Agent": partnerUA(cfg.ua || DEF_UA, partner, env.PARTNER_UA_SUFFIX) });
-  if (!applyPartnerKey(h, t.href, partner, env)) {
+  if (!applyPartnerKey(h, t.href, partner, env, episodeKey)) {
     return partnerError(cors, "Partner host is not allowed; configure PARTNER_HOSTS");
   }
 
@@ -673,6 +673,7 @@ export default {
         ) +
         ("&ua=" + encodeURIComponent(ua) +
           (partner ? "&partner=1" : "") +
+          (episodeKey ? "&partnerKey=" + encodeURIComponent(episodeKey) : "") +
           (ref ? "&ref=" + encodeURIComponent(ref) : "") +
           (origin ? "&origin=" + encodeURIComponent(origin) : "") +
           (cookie ? "&cookie=" + encodeURIComponent(cookie) : ""));
