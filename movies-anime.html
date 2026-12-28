@@ -762,14 +762,14 @@ function show(i){trackAdNavigation();
     E[k].classList.add('done');
     upd();
     var fin=u;
-    var partner=ep.partner===true,partnerArg=partner?'&partner=1':'';
+    var partner=ep.partner===true,partnerArg=partner?'&partner=1':'',partnerKey=(ep.partnerKey||'').trim(),partnerKeyArg=partnerKey?'&partnerKey='+encodeURIComponent(partnerKey):'';
     var isStreamResolver=/[?&]action=stream(?:&|$)/i.test(u)||/[?&]realid=/i.test(u);
     if(PROXY&&isStreamResolver){
       // أرسل رابط بيانات الحلقة إلى الـ Worker؛ هو يستخرج رابط البث من JSON.
-      fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg;
-    }else if(PROXY&&(ua||rf||partner)){
+      fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg+partnerKeyArg;
+    }else if(PROXY&&(ua||rf||partner||partnerKey)){
       var path=/\.m3u8(?:$|\?)/i.test(u)?'proxy.m3u8':(/\.mp4(?:$|\?)/i.test(u)?'proxy.mp4':'proxy');
-      fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg;
+      fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg+partnerKeyArg;
     }
     
 
@@ -993,14 +993,14 @@ function playNow(x){
   var fin=u;
   var isRes=/[?&]action=stream(?:&|$)/i.test(u)||/[?&]realid=/i.test(u);
   if(PROXY&&isRes){
-    fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg;
+    fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg+partnerKeyArg;
   }else if(PROXY&&(ua||rf)){
     var path=/\.m3u8(?:$|\?)/i.test(u)?'proxy.m3u8':(/\.mp4(?:$|\?)/i.test(u)?'proxy.mp4':'proxy');
-    fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg;
+    fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(u)+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg+partnerKeyArg;
   }
   var kk=(ep.key||'').trim();
   if(PROXY&&kk){
-    fin=PROXY.replace(/\/?$/,'/')+'proxy.mpd?url='+encodeURIComponent(u)+'&key='+encodeURIComponent(kk)+'&lic=own'+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg;
+    fin=PROXY.replace(/\/?$/,'/')+'proxy.mpd?url='+encodeURIComponent(u)+'&key='+encodeURIComponent(kk)+'&lic=own'+(ua?'&ua='+encodeURIComponent(ua):'')+(rf?'&ref='+encodeURIComponent(rf):'')+partnerArg+partnerKeyArg;
   }
   if(counted)setTimeout(function(){window.location.href=fin},180);else window.location.href=fin;
 }
