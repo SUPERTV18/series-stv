@@ -1948,14 +1948,14 @@ function statusP(msg,kind){$('partnerStatus').textContent=msg;$('partnerStatus')
 function api(){var c=config();return repoUrl(c,'/contents/'+PATH+'?ref='+encodeURIComponent(c.branch))}
 function form(){return {
  enabled:$('partnerEnabled').value==='true',
- hosts:$('partnerHosts').value.split(/[\\n,;]+/).map(function(x){return x.trim().toLowerCase().replace(/^https?:\\/\\//,'').replace(/\\/.*$/,'')}).filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i}),
+ hosts:$('partnerHosts').value.split(/[\n,;]+/).map(function(x){return x.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'')}).filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i}),
  userAgentSuffix:$('partnerUaSuffix').value.trim()||'SuperLiveTV-Partner/1',
  headerName:'x-partner-key',
  secretName:'PARTNER_KEY'
 }}
 function put(o){
  $('partnerEnabled').value=String(o.enabled===true);
- $('partnerHosts').value=Array.isArray(o.hosts)?o.hosts.join('\\n'):'';
+ $('partnerHosts').value=Array.isArray(o.hosts)?o.hosts.join('\n'):'';
  $('partnerUaSuffix').value=o.userAgentSuffix||'SuperLiveTV-Partner/1';
 }
 async function load(){
@@ -1975,7 +1975,7 @@ async function save(){
  $('partnerSave').disabled=true;
  try{
   if(sha===null){var q=await fetch(api(),{headers:headers(),cache:'no-store'});if(q.ok){var old=await q.json();sha=old.sha}else if(q.status!==404){var er=await q.json();throw new Error(er.message||('HTTP '+q.status))}}
-  var c=config(),body={message:'Update Partner playback settings',content:toB64(JSON.stringify(o,null,2)+'\\n'),branch:c.branch};
+  var c=config(),body={message:'Update Partner playback settings',content:toB64(JSON.stringify(o,null,2)+'\n'),branch:c.branch};
   if(sha)body.sha=sha;
   var r=await fetch(repoUrl(c,'/contents/'+PATH),{method:'PUT',headers:headers(),body:JSON.stringify(body)});
   var j=await r.json();if(!r.ok)throw new Error(j.message||('HTTP '+r.status));
