@@ -643,15 +643,16 @@ function show(i){trackAdNavigation();
     E[k].classList.add('done');
     upd();
     var fin=u;
+    var partner=ep.partner===true,partnerArg=partner?'&partner=1':'';
     var auth=(ua?'&ua='+encodeURIComponent(ua):'')+
       (rf?'&ref='+encodeURIComponent(rf):'')+
       (og?'&origin='+encodeURIComponent(og):'')+
-      (ck?'&cookie='+encodeURIComponent(ck):'');
+      (ck?'&cookie='+encodeURIComponent(ck):'')+partnerArg;
     var isStreamResolver=/[?&]action=stream(?:&|$)/i.test(u)||/[?&]realid=/i.test(u);
     if(PROXY&&isStreamResolver){
       // أرسل بيانات الحلقة كاملة إلى الـ Worker؛ هو يستخرج رابط البث من JSON.
       fin=PROXY.replace(/\/?$/,'/')+'proxy.m3u8?url='+encodeURIComponent(u)+auth;
-    }else if(PROXY&&(ua||rf||og||ck)){
+    }else if(PROXY&&(ua||rf||og||ck||partner)){
       var path=/\.m3u8(?:$|\?)/i.test(u)?'proxy.m3u8':(/\.mp4(?:$|\?)/i.test(u)?'proxy.mp4':'proxy');
       fin=PROXY.replace(/\/?$/,'/')+path+'?url='+encodeURIComponent(u)+auth;
     }
@@ -668,7 +669,7 @@ if (PROXY && kk) {
     (ua ? '&ua=' + encodeURIComponent(ua) : '') +
     (rf ? '&ref=' + encodeURIComponent(rf) : '') +
     (og ? '&origin=' + encodeURIComponent(og) : '') +
-    (ck ? '&cookie=' + encodeURIComponent(ck) : '');
+    (ck ? '&cookie=' + encodeURIComponent(ck) : '') + partnerArg;
 }
 
 // إرسال الرابط إلى مشغل AppCreator24
