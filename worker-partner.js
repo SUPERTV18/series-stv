@@ -235,10 +235,22 @@ function partnerHostAllowed(value) {
   }
 }
 
+// لو PARTNER_HOSTS (متغير في الـ Worker) أو hosts (في partner-settings.json) فيها نطاقات،
+// المفتاح بيتبعت للنطاقات دي (وسبدومينز بتاعتها) بس. لو فاضية: زي ما كان (أي هوست).
+function partnerHostListed(value, env) {
+  const list = String((env && env.PARTNER_HOSTS) || "").split(/[\s,;]+/).map(x => x.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "")).filter(Boolean);
+  if (!list.length) return true;
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+    return list.some(h => host === h || host.endsWith("." + h));
+  } catch { return false; }
+}
+
 function applyPartnerKey(headers, target, enabled, env, episodeKey = "") {
   if (!enabled && !episodeKey) return true;
   const value = String(episodeKey || env.PARTNER_KEY || "").trim();
   if (!value || !partnerHostAllowed(target)) return false;
+  if (!partnerHostListed(target, env)) return true; // هوست مش في القائمة: ما نبعتش المفتاح
   headers.set("x-partner-key", value);
   return true;
 }
