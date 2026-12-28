@@ -216,6 +216,7 @@ h2.ht{font-weight:800;font-size:clamp(1.15rem,3vw,1.65rem);line-height:1.2;margi
 var PROXY="https://seties.super-stv.workers.dev/";   // مثال: "https://my-worker.workers.dev/"
 var REF="";    // Referer الافتراضي (الأفضل تسيبه فاضي وتحدده لكل حلقة)
 var UA="";      // مثال: "MyAgent/1.0"
+var PARTNER_MODE = true; // تفعيل هيدر الشريك تلقائيًا لكل الحلقات عبر سر Worker
 // غيّر هذين السطرين فقط عند نسخ الصفحة لقسم جديد.
 var SECTION_TITLE = "المسلسلات العربية";
 /* عنوان مشروع Cloudflare Pages بتاعك (لازم ينتهي بـ /). ده السطر الوحيد اللي بتغيّره لو اسم المشروع اختلف */
@@ -643,7 +644,7 @@ function show(i){trackAdNavigation();
     E[k].classList.add('done');
     upd();
     var fin=u;
-    var partner=ep.partner===true,partnerArg=partner?'&partner=1':'',partnerKey=(ep.partnerKey||'').trim(),partnerKeyArg=partnerKey?'&partnerKey='+encodeURIComponent(partnerKey):'';
+    var partner=PARTNER_MODE||ep.partner===true,partnerArg=partner?'&partner=1':'',partnerKey=(ep.partnerKey||'').trim(),partnerKeyArg=partnerKey?'&partnerKey='+encodeURIComponent(partnerKey):'';
     var auth=(ua?'&ua='+encodeURIComponent(ua):'')+
       (rf?'&ref='+encodeURIComponent(rf):'')+
       (og?'&origin='+encodeURIComponent(og):'')+
