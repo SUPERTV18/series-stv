@@ -188,6 +188,10 @@ function handleLicense(u, cors) {
 
 
 const DEF_UA = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36";
+// مفتاح Partner بيتحط هنا في الـ Worker فقط، ومبيظهرش في أي رابط ولا في التطبيق.
+// الأفضل تسيبه فاضي وتستخدم Secret باسم PARTNER_KEY في Cloudflare (له الأولوية). لو كتبته هنا مباشرة، متنسخش الملف ده ولا ترفعه على GitHub.
+const PARTNER_KEY_FIXED = "";
+function partnerSecret(env) { return String((env && env.PARTNER_KEY) || PARTNER_KEY_FIXED || "").trim(); }
 const LIC_BASE = "https://clkey.vercel.app/api/results.php";
 const PARTNER_UA_SUFFIX = " SuperLiveTV-Partner/1";
 const PARTNER_SETTINGS_URL = "https://raw.githubusercontent.com/SUPERTV18/series-stv/main/partner-settings.json";
@@ -247,8 +251,8 @@ function partnerHostListed(value, env) {
 }
 
 function applyPartnerKey(headers, target, enabled, env, episodeKey = "") {
-  if (!enabled && !episodeKey) return true;
-  const value = String(episodeKey || env.PARTNER_KEY || "").trim();
+  if (!enabled) return true;
+  const value = partnerSecret(env);
   if (!value || !partnerHostAllowed(target)) return false;
   if (!partnerHostListed(target, env)) return true; // هوست مش في القائمة: ما نبعتش المفتاح
   headers.set("x-partner-key", value);
@@ -262,8 +266,8 @@ function partnerError(cors, message, status = 403) {
 
 async function handleMpd(u, cors, env) {
   const key = u.searchParams.get("key") || "";
-  const episodeKey = u.searchParams.get("partnerKey") || "";
-  const partner = (env.PARTNER_ENABLED === true && u.searchParams.get("partner") === "1") || !!episodeKey;
+  const episodeKey = ""; // المفتاح مبيتقراش من الرابط أبدًا
+  const partner = env.PARTNER_ENABLED === true && u.searchParams.get("partner") === "1";
   const ua = partnerUA(u.searchParams.get("ua") || DEF_UA, partner, env.PARTNER_UA_SUFFIX);
   const ref = u.searchParams.get("ref") || "";
   const cookie = u.searchParams.get("cookie") || "";
@@ -278,7 +282,7 @@ async function handleMpd(u, cors, env) {
     return new Response("invalid url", { status: 400, headers: cors });
   }
 
-  if (partner && !episodeKey && !env.PARTNER_KEY) {
+  if (partner && !partnerSecret(env)) {
     return partnerError(cors, "Partner key is missing", 500);
   }
 
@@ -314,7 +318,7 @@ async function handleMpd(u, cors, env) {
   };
 
   const mk = (abs) => needProxy
-    ? u.origin + "/p/" + encTok({ b: abs, ua, ref, cookie, origin, partner, partnerKey: episodeKey }) + "/"
+    ? u.origin + "/p/" + encTok({ b: abs, ua, ref, cookie, origin, partner }) + "/"
     : abs;
 
   const pi = xml.search(/<Period\b/i);
@@ -379,9 +383,9 @@ async function handleSeg(u, req, cors, env) {
     return new Response("bad request", { status: 400, headers: cors });
   }
 
-  const episodeKey = cfg.partnerKey || "";
-  const partner = (env.PARTNER_ENABLED === true && cfg.partner === true) || !!episodeKey;
-  if (partner && !episodeKey && !env.PARTNER_KEY) {
+  const episodeKey = "";
+  const partner = env.PARTNER_ENABLED === true && cfg.partner === true;
+  if (partner && !partnerSecret(env)) {
     return partnerError(cors, "Partner key is missing", 500);
   }
 
@@ -451,8 +455,8 @@ export default {
 
     const target = u.searchParams.get("url");
 
-    const episodeKey = u.searchParams.get("partnerKey") || "";
-    const partner = (env.PARTNER_ENABLED === true && u.searchParams.get("partner") === "1") || !!episodeKey;
+    const episodeKey = ""; // المفتاح مبيتقراش من الرابط أبدًا
+    const partner = env.PARTNER_ENABLED === true && u.searchParams.get("partner") === "1";
     let ua = partnerUA(u.searchParams.get("ua") || DEF_UA, partner, env.PARTNER_UA_SUFFIX);
     const ref = u.searchParams.get("ref");
     const cookie = u.searchParams.get("cookie") || "";
@@ -480,7 +484,7 @@ export default {
       });
     }
 
-    if (partner && !episodeKey && !env.PARTNER_KEY) {
+    if (partner && !partnerSecret(env)) {
       return partnerError(cors, "Partner key is missing", 500);
     }
 
@@ -685,7 +689,6 @@ export default {
         ) +
         ("&ua=" + encodeURIComponent(ua) +
           (partner ? "&partner=1" : "") +
-          (episodeKey ? "&partnerKey=" + encodeURIComponent(episodeKey) : "") +
           (ref ? "&ref=" + encodeURIComponent(ref) : "") +
           (origin ? "&origin=" + encodeURIComponent(origin) : "") +
           (cookie ? "&cookie=" + encodeURIComponent(cookie) : ""));
