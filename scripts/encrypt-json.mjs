@@ -14,7 +14,7 @@ function keystream(key,nonce){var s=xmur3(key+':'+nonce),g=sfc32(s(),s(),s(),s()
 const ENCRYPT = ['series-arabic.json','series-foreign.json','series-turkish.json','series-korean.json','series-ramadan.json',
                  'movies-arabic.json','movies-foreign.json','movies-anime.json','movies-asian.json',
                  'programs.json','wrestling.json','series-indian.json','movies-indian.json','movies-turkish.json','movies-korean.json'];
-const PLAIN = ['ad-settings.json','banners.json'];            // بتتنسخ زي ما هي
+const PLAIN = ['ad-settings.json','banners.json','partner-settings.json'];            // بتتنسخ زي ما هي
 fs.rmSync('dist', { recursive: true, force: true });
 fs.mkdirSync('dist', { recursive: true });
 
